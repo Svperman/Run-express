@@ -1,4 +1,4 @@
-import { Armchair, DoorOpen, Fuel, Leaf, Luggage, Navigation, Snowflake, Users } from 'lucide-react'
+import { Armchair, Fuel, Leaf, Luggage, Navigation, Snowflake, Users } from 'lucide-react'
 
 // Boîte de vitesses : grille en H (Lucide n'a pas d'icône de levier), même trait que les autres.
 function GearshiftIcon({ size = 20, strokeWidth = 1.75, ...props }) {
@@ -12,6 +12,18 @@ function GearshiftIcon({ size = 20, strokeWidth = 1.75, ...props }) {
   )
 }
 
+// Portière de voiture vue de côté (vitre inclinée + poignée), même trait que Lucide.
+function CarDoorIcon({ size = 20, strokeWidth = 1.75, ...props }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M3 12.5 10.5 4H19a1 1 0 0 1 1 1v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      <path d="M6.5 11.5 11.2 6.5H17.5v5Z" />
+      <path d="M14 15.5h3" />
+    </svg>
+  )
+}
+
 const GEARBOX_SHORT = { manual: 'Manuelle', automatic: 'Automatique' }
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`
 
@@ -20,7 +32,7 @@ export function carFeatures(car) {
   const s = car.specs
   return [
     { key: 'seats', Icon: Users, label: 'Places', value: String(s.seats), short: plural(s.seats, 'place') },
-    { key: 'doors', Icon: DoorOpen, label: 'Portes', value: String(s.doors), short: plural(s.doors, 'porte') },
+    { key: 'doors', Icon: CarDoorIcon, label: 'Portes', value: String(s.doors), short: plural(s.doors, 'porte') },
     { key: 'bags', Icon: Luggage, label: 'Bagages', value: plural(s.bags, 'valise'), short: plural(s.bags, 'valise') },
     { key: 'fuel', Icon: s.fuel === 'Hybride' ? Leaf : Fuel, label: 'Carburant', value: s.fuel, short: s.fuel },
     { key: 'gearbox', Icon: GearshiftIcon, label: 'Boîte', value: GEARBOX_SHORT[car.gearbox], short: GEARBOX_SHORT[car.gearbox] },
