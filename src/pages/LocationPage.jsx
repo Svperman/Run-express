@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Check, MapPin } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { CATEGORY_LABELS, LOCATIONS, SLIDES } from '../data.js'
 import { useFleet } from '../fleet.jsx'
 import { SearchForm, useSearch } from '../search.jsx'
@@ -29,9 +29,6 @@ export default function LocationPage() {
     <>
       <section className="page-hero location-hero" style={{ backgroundImage: `url("${SLIDES[0]}")` }}>
         <div className="page-hero-inner">
-          <p className="eyebrow">
-            <MapPin size={16} strokeWidth={2} aria-hidden="true" /> La Réunion
-          </p>
           <h1>{loc.title}</h1>
           <p>{loc.intro}</p>
         </div>
@@ -67,7 +64,7 @@ export default function LocationPage() {
                     <Link to={`/vehicules/${car.id}`}>{car.name}</Link>
                   </h3>
                   <p className="muted small">
-                    {CATEGORY_LABELS[car.category]} · dès <strong>{car.price} € / jour</strong> TTC
+                    {CATEGORY_LABELS[car.category]}, dès <strong>{car.price} € / jour</strong> TTC
                   </p>
                   <CarSpecsInline car={car} only={['seats', 'bags', 'gearbox', 'ac']} />
                 </div>
@@ -80,13 +77,15 @@ export default function LocationPage() {
           <h2 id="loc-others" className="h-small">
             Louer ailleurs à La Réunion
           </h2>
-          <ul>
-            {others.map((l) => (
-              <li key={l.slug}>
+          <p>
+            {others.map((l, i) => (
+              <span key={l.slug}>
+                {i > 0 && (i === others.length - 1 ? ' et ' : ', ')}
                 <Link to={`/location-voiture/${l.slug}`}>{l.title.replace('Location de voiture ', '')}</Link>
-              </li>
+              </span>
             ))}
-          </ul>
+            .
+          </p>
           <p className="muted small">
             Une question ? Consultez la <Link to="/faq">FAQ</Link> ou <Link to="/contact">contactez-nous</Link>.
           </p>

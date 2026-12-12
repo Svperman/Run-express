@@ -224,8 +224,8 @@ export function SearchSummary() {
   const { search, days } = useSearch()
   return (
     <p className="search-summary">
-      <strong>{search.city}</strong> · du {formatDateTime(search.startDate, search.startTime)} au{' '}
-      {formatDateTime(search.endDate, search.endTime)} · {days} jour{days > 1 ? 's' : ''}
+      <strong>{search.city}</strong>, du {formatDateTime(search.startDate, search.startTime)} au{' '}
+      {formatDateTime(search.endDate, search.endTime)}, {days} jour{days > 1 ? 's' : ''}
     </p>
   )
 }

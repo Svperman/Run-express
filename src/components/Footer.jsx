@@ -11,7 +11,7 @@ export default function Footer() {
           <Link to="/" className="logo">
             <Logo />
           </Link>
-          <p>Location simple, départ rapide. Des voitures fiables pour explorer La Réunion.</p>
+          <p>Location de voitures à La Réunion, aux aéroports Roland-Garros et Pierrefonds et en ville.</p>
         </div>
         <nav aria-label="Plan du site">
           <h3>Plan du site</h3>
@@ -49,7 +49,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} Run Express · Prix en euros TTC.</p>
+        <p>© {new Date().getFullYear()} Run Express. Prix en euros TTC.</p>
         <nav aria-label="Informations légales">
           <ul className="footer-legal">
             {LEGAL_NAV.map((l) => (

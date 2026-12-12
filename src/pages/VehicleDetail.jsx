@@ -43,14 +43,14 @@ export default function VehicleDetail() {
       <div className="split-media">
         <img src={car.imageLarge} alt={car.name} />
         <Link to="/vehicules" className="split-back">
-          ← Tous les véhicules
+          Tous les véhicules
         </Link>
       </div>
 
       {/* ---------- Droite : infos et réservation ---------- */}
       <div className="split-content">
-        <p className="eyebrow dark">
-          {CATEGORY_LABELS[car.category]} · {GEARBOX_LABELS[car.gearbox]}
+        <p className="detail-meta">
+          {CATEGORY_LABELS[car.category]}, {GEARBOX_LABELS[car.gearbox].toLowerCase()}
         </p>
         <h1>{car.name}</h1>
         <p className="split-price">

@@ -22,8 +22,7 @@ export default function GoogleReviews() {
     <section className="reviews" aria-labelledby="reviews-title">
       <div className="reviews-head">
         <div>
-          <p className="eyebrow dark">Avis clients</p>
-          <h2 id="reviews-title">Ils ont roulé avec nous</h2>
+          <h2 id="reviews-title">Avis de nos clients sur Google</h2>
         </div>
         <a className="reviews-score" href={data.url} target="_blank" rel="noopener noreferrer">
           <strong>{data.rating.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
@@ -52,7 +51,7 @@ export default function GoogleReviews() {
               ) : (
                 r.author
               )}
-              {r.when && <span> · {r.when}</span>}
+              {r.when && <span>, {r.when}</span>}
             </p>
           </li>
         ))}

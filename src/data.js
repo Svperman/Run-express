@@ -242,7 +242,7 @@ export const LOCATIONS = [
     city: 'Aéroport Roland-Garros',
     title: 'Location de voiture à l’aéroport Roland-Garros',
     short: 'Aéroport Roland-Garros',
-    description: 'Louez une voiture à l’aéroport Roland-Garros (Sainte-Marie) : remise des clés à votre arrivée, prix clairs, réservation en 3 minutes.',
+    description: 'Louez une voiture à l’aéroport Roland-Garros (Sainte-Marie) : remise des clés à votre arrivée et prix TTC affichés avant de réserver.',
     intro: 'Vous atterrissez à Roland-Garros, à Sainte-Marie, au nord de l’île ? Réservez votre voiture avant de partir : elle vous attend à votre arrivée, et vous prenez la route dès la sortie de l’aéroport.',
     points: ['Remise des clés à l’arrivée de votre vol', 'Saint-Denis à environ 15 minutes, l’Ouest et ses plages par la route du Littoral', 'Restitution à l’aéroport avant votre vol retour'],
   },

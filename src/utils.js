@@ -25,7 +25,7 @@ export function usePageTitle(title) {
   }, [title])
 }
 
-const DEFAULT_DESCRIPTION = 'Location de voiture à La Réunion : citadines, SUV et berlines, prix TTC clairs, remise des clés à l’aéroport ou en ville. Réservation en 3 minutes.'
+const DEFAULT_DESCRIPTION = 'Location de voiture à La Réunion : citadines, SUV et berlines, prix TTC clairs, remise des clés à l’aéroport ou en ville.'
 
 /** Description affichée par Google sous le titre de la page. */
 export function usePageDescription(text) {

@@ -34,7 +34,7 @@ export default function Vehicles() {
       <div className="list-toolbar">
         <p className="muted" aria-live="polite">
           {cars.length} véhicule{cars.length > 1 ? 's' : ''}
-          {isValid ? ` · prix pour ${days} jour${days > 1 ? 's' : ''} à ${search.city}` : ''}
+          {isValid ? `, prix pour ${days} jour${days > 1 ? 's' : ''} à ${search.city}` : ''}
         </p>
         <div className="filters">
           <Field id="filter-category" label="Catégorie">
@@ -71,10 +71,10 @@ export default function Vehicles() {
                 <div className="vehicle-row-info">
                   <h2>
                     {car.name}
-                    {selected && <span className="selected-pill">✓ Votre choix</span>}
+                    {selected && <span className="selected-pill">Votre choix</span>}
                   </h2>
                   <p className="muted">
-                    {CATEGORY_LABELS[car.category]} · {GEARBOX_LABELS[car.gearbox]}
+                    {CATEGORY_LABELS[car.category]}, {GEARBOX_LABELS[car.gearbox].toLowerCase()}
                   </p>
                   <CarSpecsInline car={car} />
                 </div>

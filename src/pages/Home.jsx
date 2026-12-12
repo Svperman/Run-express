@@ -29,9 +29,11 @@ export default function Home() {
         </div>
         <div className="hero-inner">
           <div className="hero-content">
-            <p className="eyebrow">Location de voitures · La Réunion</p>
-            <h1>La route vous attend.</h1>
-            <p className="hero-lead">Une voiture fiable, réservée en trois minutes. Partez où vous voulez, quand vous voulez.</p>
+            <h1>Location de voitures à La Réunion</h1>
+            <p className="hero-lead">
+              Citadines, SUV et berlines à récupérer à l’aéroport Roland-Garros, à Pierrefonds ou en ville. Le prix TTC
+              s’affiche avant de réserver.
+            </p>
             <SearchForm variant="hero" onSearch={() => navigate('/vehicules')} />
             {draftCar && (
               <p className="hero-resume">
@@ -45,16 +47,11 @@ export default function Home() {
           <p className="hero-caption" aria-hidden="true">
             {HERO_SLIDES.map((sl, i) => (
               <span key={sl.place} className="hero-cap" style={{ '--i': i }}>
-                <span aria-hidden="true">📍</span> <strong>{sl.place}</strong>
-                <span className="hero-cap-area"> · {sl.area}</span>
+                <strong>{sl.place}</strong>
+                <span className="hero-cap-area">, {sl.area}</span>
               </span>
             ))}
           </p>
-          <div className="hero-actions">
-            <a className="scroll-cue" href="#pourquoi">
-              Découvrir <span aria-hidden="true">↓</span>
-            </a>
-          </div>
         </div>
       </section>
 
@@ -62,34 +59,34 @@ export default function Home() {
       <main className="home-main">
         <section id="pourquoi" aria-labelledby="bento-title">
           <div className="section-head">
-            <h2 id="bento-title">Pourquoi Run Express ?</h2>
-            <p className="muted">Tout ce qu’il faut pour explorer l’île, sans mauvaise surprise.</p>
+            <h2 id="bento-title">Pourquoi louer chez Run Express</h2>
+            <p className="muted">
+              Pour la caution, les documents ou l’annulation, consultez la <Link to="/faq">foire aux questions</Link>.
+            </p>
           </div>
 
           <div className="bento">
             <Link to="/vehicules" className="bento-cell bento-hero" style={{ backgroundImage: `url("${SLIDES[1]}")` }}>
-              <span className="bento-kicker">Du lagon au volcan</span>
-              <h3>Toute l’île à portée de volant</h3>
-              <p>Plages de l’Ouest, cirques, Piton de la Fournaise : choisissez la voiture adaptée à votre itinéraire.</p>
-              <span className="bento-link">Voir les véhicules →</span>
+              <h3>Une voiture adaptée à votre itinéraire</h3>
+              <p>Plages de l’Ouest, cirques ou Piton de la Fournaise : comparez nos véhicules et leurs prix pour vos dates.</p>
+              <span className="bento-link">Voir les véhicules</span>
             </Link>
 
             <div className="bento-cell bento-price">
-              <span className="bento-kicker">Prix clairs</span>
+              <h3>Prix TTC à la journée</h3>
               <p className="bento-big">
                 dès {minPrice} €<small> / jour</small>
               </p>
-              <p className="muted">Kilométrage illimité, sans frais cachés.</p>
+              <p className="muted">Dépôt de garantie, franchise et options sont détaillés sur chaque fiche.</p>
             </div>
 
             <div className="bento-cell bento-airport">
-              <span className="bento-kicker">Aéroports</span>
-              <h3>Récupérez vos clés à l’arrivée</h3>
-              <p className="muted">Roland-Garros et Pierrefonds.</p>
+              <h3>Remise des clés à l’aéroport</h3>
+              <p className="muted">À Roland-Garros et à Pierrefonds, ou en ville à Saint-Denis, Saint-Pierre et dans l’Ouest.</p>
             </div>
 
             <div className="bento-cell bento-fleet">
-              <span className="bento-kicker">Notre flotte</span>
+              <h3>Nos véhicules</h3>
               <ul>
                 {CARS.map((car) => (
                   <li key={car.id}>
@@ -98,7 +95,7 @@ export default function Home() {
                       <span>
                         <strong>{car.name}</strong>
                         <small>
-                          {CATEGORY_LABELS[car.category]} · {car.price} € / jour
+                          {CATEGORY_LABELS[car.category]}, {car.price} € par jour
                         </small>
                         <CarSpecsInline car={car} only={['seats', 'bags', 'gearbox', 'ac']} />
                       </span>
@@ -107,27 +104,6 @@ export default function Home() {
                 ))}
               </ul>
             </div>
-
-            <div className="bento-cell bento-steps">
-              <span className="bento-kicker">Réserver en 3 étapes</span>
-              <ol>
-                <li>
-                  <strong>Recherchez</strong> un lieu et vos dates
-                </li>
-                <li>
-                  <strong>Choisissez</strong> votre véhicule
-                </li>
-                <li>
-                  <strong>Confirmez</strong> et payez à la prise en charge
-                </li>
-              </ol>
-            </div>
-
-            <Link to="/faq" className="bento-cell bento-faq">
-              <span className="bento-kicker">Une question ?</span>
-              <h3>Caution, documents, annulation…</h3>
-              <span className="bento-link">Lire la FAQ →</span>
-            </Link>
           </div>
         </section>
         <GoogleReviews />

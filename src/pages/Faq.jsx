@@ -30,7 +30,7 @@ export default function Faq() {
 
   return (
     <>
-      <PageHero title="Questions fréquentes" subtitle="Tout ce qu’il faut savoir avant de prendre la route." image={SLIDES[2]} />
+      <PageHero title="Questions fréquentes" subtitle="Réservation, documents, caution et prise en charge du véhicule." image={SLIDES[2]} />
       <main className="page">
         <div className="panel faq-search">
           <Field id="faq-search" label="Rechercher une question" hint="Tapez un mot-clé : les réponses se filtrent au fur et à mesure.">
@@ -46,7 +46,7 @@ export default function Faq() {
             {q ? `${count} réponse${count > 1 ? 's' : ''} pour « ${query.trim()} »` : `${count} questions`}
             {q && (
               <>
-                {' · '}
+                {' '}
                 <button type="button" className="btn btn-link" onClick={() => setQuery('')}>
                   Voir toutes les questions
                 </button>
@@ -78,13 +78,16 @@ export default function Faq() {
           <div className="empty-state">
             <h3>Aucune réponse pour « {query.trim()} »</h3>
             <p className="muted">Essayez un autre mot, par exemple :</p>
-            <div className="chips">
-              {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" className="chip" onClick={() => setQuery(s)}>
-                  {s}
-                </button>
+            <p className="faq-suggestions">
+              {SUGGESTIONS.map((s, i) => (
+                <span key={s}>
+                  {i > 0 && ', '}
+                  <button type="button" className="btn btn-link" onClick={() => setQuery(s)}>
+                    {s}
+                  </button>
+                </span>
               ))}
-            </div>
+            </p>
             <p className="muted">Ou posez-nous directement votre question, nous vous répondons rapidement.</p>
             <div className="actions">
               <Link className="btn btn-primary" to="/contact">
