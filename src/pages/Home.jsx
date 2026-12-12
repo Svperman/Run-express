@@ -9,18 +9,14 @@ export default function Home() {
   const { search } = useSearch()
   const draftCar = CARS.find((c) => c.id === search.vehicleId)
 
-  // Carrousel de fond : 100 % HTML + CSS (boutons radio, :has(), @keyframes), aucun JavaScript.
+  // Carrousel de fond : fondu automatique en CSS (@keyframes), aucun JavaScript.
   const minPrice = Math.min(...CARS.map((c) => c.price))
 
   return (
     <>
       {/* ---------- Hero plein écran ---------- */}
       <section className="hero hero--full" aria-label="Rechercher une voiture de location">
-        {/* État du carrousel : « auto » (défilement), ou une photo choisie, + case pause */}
-        <input className="hc-input" type="radio" name="hero-slide" id="hs-auto" defaultChecked aria-label="Défilement automatique des photos" />
-        {HERO_SLIDES.map((sl, i) => (
-          <input key={sl.place} className="hc-input" type="radio" name="hero-slide" id={`hs-${i}`} aria-label={`Afficher : ${sl.place}`} />
-        ))}
+        {/* Case cachée : met le fondu en pause (obligatoire pour l'accessibilité) */}
         <input className="hc-input" type="checkbox" id="hs-pause" aria-label="Mettre en pause le défilement des photos" />
 
         <div className="hero-slides" aria-hidden="true" style={{ '--n': HERO_SLIDES.length }}>
@@ -53,25 +49,12 @@ export default function Home() {
               </span>
             ))}
           </p>
-          <div className="hero-tabs">
-            {HERO_SLIDES.map((sl, i) => (
-              <label key={sl.place} htmlFor={`hs-${i}`} className="hero-tab" style={{ '--i': i }}>
-                <span className="hero-tab-track">
-                  <span className="hero-tab-fill" />
-                </span>
-                <span className="hero-tab-label">{sl.place}</span>
-              </label>
-            ))}
-          </div>
           <div className="hero-actions">
             <label htmlFor="hs-pause" className="carousel-button hc-pause" title="Mettre en pause">
               <span aria-hidden="true">❚❚</span>
             </label>
             <label htmlFor="hs-pause" className="carousel-button hc-play" title="Reprendre">
               <span aria-hidden="true">▶</span>
-            </label>
-            <label htmlFor="hs-auto" className="carousel-button hc-resume" title="Reprendre le défilement">
-              <span aria-hidden="true">↻</span>
             </label>
             <a className="scroll-cue" href="#pourquoi">
               Découvrir <span aria-hidden="true">↓</span>

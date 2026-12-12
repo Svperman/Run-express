@@ -390,84 +390,51 @@ select.is-active { border-color: var(--c30); background-color: var(--c30-soft); 
 }
 
 /* =========================================================
-   Carrousel d'accueil 100 % HTML + CSS (sans JavaScript)
-   - 4 boutons radio : #hs-auto (défilement) ou #hs-0/1/2 (photo choisie)
-   - 1 case à cocher #hs-pause
-   - .hero:has(...) lit leur état ; @keyframes fait défiler les photos
-   Durée par photo : --d. Les pourcentages des @keyframes valent pour 3 photos.
+   Carrousel d'accueil : fondu automatique, 100 % CSS
+   Chaque photo joue la même animation, décalée de --d.
+   Durée par photo : --d. Les pourcentages valent pour 3 photos.
    ========================================================= */
 .hc-input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-.hero--full { --d: 7s; --total: calc(var(--d) * 3); }
+.hero--full { --d: 6s; --total: calc(var(--d) * 3); }
+/* Décalage de chaque photo ; -8 % : la 1re photo est déjà visible au chargement */
+.hero-slide, .hero-cap { --delay: calc(var(--i) * var(--d) - var(--total) * .08); }
 .hero-slides { position: absolute; inset: 0; overflow: hidden; }
-.hero--full .hero-slide { position: absolute; inset: 0; opacity: 0; background: none; transition: opacity .9s ease; }
+.hero--full .hero-slide { position: absolute; inset: 0; opacity: 0; background: none;
+  animation: hc-fade var(--total) ease-in-out var(--delay) infinite backwards; }
+.hero--full .hero-slide:first-child { opacity: 1; }
 .hero--full .hero-slide::after { position: absolute; inset: 0; background: linear-gradient(180deg, #0a235099 0%, #0a235066 45%, #0a2350d9 100%); content: ""; }
-.hero-slide-img { position: absolute; inset: -2%; background-position: center; background-size: cover; }
+.hero-slide-img { position: absolute; inset: 0; background-position: center; background-size: cover; }
 
-.hero-bar { position: absolute; z-index: 2; right: 5%; bottom: 22px; left: 5%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 20px; color: white; }
+.hero-bar { position: absolute; z-index: 2; right: 5%; bottom: 22px; left: 5%; display: flex; justify-content: space-between; align-items: end; gap: 20px; color: white; }
 .hero .hero-caption { display: grid; margin: 0; font-size: .95rem; line-height: 1.4; text-shadow: 0 1px 8px #0008; }
-.hero-cap { grid-area: 1 / 1; opacity: 0; transition: opacity .5s ease; }
+.hero-cap { grid-area: 1 / 1; opacity: 0;
+  animation: hc-fade var(--total) ease-in-out var(--delay) infinite backwards; }
+.hero-cap:first-child { opacity: 1; }
 .hero-cap-area { color: var(--c30-muted); }
-.hero-tabs { display: flex; gap: 10px; }
-.hero-tab { display: flex; flex-direction: column; gap: 8px; width: 150px; padding: 8px 0; color: #ffffffb3; font-size: .8rem; font-weight: 700; cursor: pointer; }
-.hero-tab:hover { color: white; }
-.hero-tab-track { position: relative; display: block; height: 4px; overflow: hidden; border-radius: 4px; background: #ffffff4d; }
-.hero-tab-fill { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; background: var(--c10); }
-.hero-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.hero-actions { display: flex; align-items: center; gap: 10px; }
 .hero-actions .carousel-button { display: grid; cursor: pointer; font-size: .85rem; }
-.hc-play, .hc-resume { display: none !important; }
+.hc-play { display: none !important; }
 
-/* --- Mode automatique --- */
-.hero:has(#hs-auto:checked) .hero-slide { animation: hc-fade var(--total) linear calc(var(--i) * var(--d)) infinite backwards; }
-.hero:has(#hs-auto:checked) .hero-slide-img { animation: hc-zoom var(--total) ease-out calc(var(--i) * var(--d)) infinite backwards; }
-.hero:has(#hs-auto:checked) .hero-cap { animation: hc-cap var(--total) linear calc(var(--i) * var(--d)) infinite backwards; }
-.hero:has(#hs-auto:checked) .hero-tab { animation: hc-tab var(--total) linear calc(var(--i) * var(--d)) infinite backwards; }
-.hero:has(#hs-auto:checked) .hero-tab-fill { animation: hc-fill var(--total) linear calc(var(--i) * var(--d)) infinite backwards; }
-@keyframes hc-fade { 0% { opacity: 0; } 4% { opacity: 1; } 37.33% { opacity: 1; } 41% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes hc-zoom { 0% { transform: scale(1.12); } 41% { transform: scale(1); } 100% { transform: scale(1); } }
-@keyframes hc-cap { 0% { opacity: 0; } 3% { opacity: 1; } 32% { opacity: 1; } 33.33% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes hc-tab { 0%, 33.33% { color: #fff; } 33.34%, 100% { color: #ffffffb3; } }
-@keyframes hc-fill { 0% { transform: scaleX(0); } 33.33% { transform: scaleX(1); } 33.34%, 100% { transform: scaleX(0); } }
-
-/* --- Pause --- */
-.hero:has(#hs-pause:checked) :is(.hero-slide, .hero-slide-img, .hero-cap, .hero-tab, .hero-tab-fill) { animation-play-state: paused; }
-.hero:has(#hs-pause:checked) .hc-pause { display: none !important; }
-.hero:has(#hs-auto:checked):has(#hs-pause:checked) .hc-play { display: grid !important; }
-
-/* --- Photo choisie (clic sur une barre) : défilement arrêté --- */
-.hero:has(#hs-0:checked) :is(.hero-slide, .hero-cap):nth-child(1),
-.hero:has(#hs-1:checked) :is(.hero-slide, .hero-cap):nth-child(2),
-.hero:has(#hs-2:checked) :is(.hero-slide, .hero-cap):nth-child(3) { opacity: 1; }
-.hero:has(#hs-0:checked) .hero-tab:nth-child(1),
-.hero:has(#hs-1:checked) .hero-tab:nth-child(2),
-.hero:has(#hs-2:checked) .hero-tab:nth-child(3) { color: #fff; }
-.hero:has(#hs-0:checked) .hero-tab:nth-child(1) .hero-tab-fill,
-.hero:has(#hs-1:checked) .hero-tab:nth-child(2) .hero-tab-fill,
-.hero:has(#hs-2:checked) .hero-tab:nth-child(3) .hero-tab-fill { transform: scaleX(1); }
-.hero:not(:has(#hs-auto:checked)) .hc-pause { display: none !important; }
-.hero:not(:has(#hs-auto:checked)) .hc-resume { display: grid !important; }
-
-/* --- Focus clavier (les vrais champs sont invisibles : on souligne leur étiquette) --- */
-.hero:has(#hs-0:focus-visible) .hero-tab:nth-child(1),
-.hero:has(#hs-1:focus-visible) .hero-tab:nth-child(2),
-.hero:has(#hs-2:focus-visible) .hero-tab:nth-child(3),
-.hero:has(#hs-pause:focus-visible) :is(.hc-pause, .hc-play),
-.hero:has(#hs-auto:focus-visible) :is(.hc-pause, .hc-resume) { outline: 3px solid var(--c10); outline-offset: 4px; }
-
-/* --- Moins d'animations demandé : photo fixe, choix manuel toujours possible --- */
-@media (prefers-reduced-motion: reduce) {
-  .hero:has(#hs-auto:checked) :is(.hero-slide, .hero-slide-img, .hero-cap, .hero-tab, .hero-tab-fill) { animation: none; }
-  .hero:has(#hs-auto:checked) :is(.hero-slide, .hero-cap):nth-child(1) { opacity: 1; }
-  .hero:has(#hs-auto:checked) .hero-tab:nth-child(1) { color: #fff; }
-  .hero:has(#hs-auto:checked) .hero-tab:nth-child(1) .hero-tab-fill { transform: scaleX(1); }
-  .hc-pause, .hc-play { display: none !important; }
-  .hero--full .hero-slide, .hero-cap { transition: none; }
+/* Fondu enchaîné : la photo suivante apparaît pendant que l'autre s'efface (1,4 s) */
+@keyframes hc-fade {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  33.33% { opacity: 1; }
+  41.33% { opacity: 0; }
+  100% { opacity: 0; }
 }
-@media (max-width: 900px) {
-  .hero-bar { grid-template-columns: 1fr auto; }
-  .hero .hero-caption { grid-column: 1 / -1; }
-  .hero-tab { width: 90px; } .hero-tab-label { display: none; }
+
+/* Pause */
+.hero:has(#hs-pause:checked) :is(.hero-slide, .hero-cap) { animation-play-state: paused; }
+.hero:has(#hs-pause:checked) .hc-pause { display: none !important; }
+.hero:has(#hs-pause:checked) .hc-play { display: grid !important; }
+.hero:has(#hs-pause:focus-visible) :is(.hc-pause, .hc-play) { outline: 3px solid var(--c10); outline-offset: 4px; }
+
+/* Moins d'animations demandé : première photo fixe */
+@media (prefers-reduced-motion: reduce) {
+  .hero--full .hero-slide, .hero-cap { animation: none; }
+  .hero-actions .carousel-button { display: none !important; }
 }
 @media (max-width: 520px) {
   .hero-cap-area { display: none; }
-  .hero-tab { width: 56px; }
 }
