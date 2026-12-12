@@ -1,18 +1,23 @@
 import { Link } from 'react-router-dom'
+import { Car, Clock, Euro, MousePointerClick, Plane, ShieldCheck } from 'lucide-react'
 import PageHero from '../components/PageHero.jsx'
-import { CARS, SLIDES } from '../data.js'
+import { SLIDES } from '../data.js'
+import { useFleet } from '../fleet.jsx'
 import { usePageTitle } from '../utils.js'
 
 const VALUES = [
   {
+    Icon: ShieldCheck,
     title: 'Fiabilité',
     text: 'Des véhicules récents, entretenus et contrôlés avant chaque location, pour rouler l’esprit tranquille.',
   },
   {
+    Icon: MousePointerClick,
     title: 'Simplicité',
     text: 'Une réservation en quelques clics, des tarifs clairs à la journée et aucune démarche compliquée.',
   },
   {
+    Icon: Clock,
     title: 'Rapidité',
     text: 'Une remise des clés rapide en ville ou à l’aéroport : vous partez dès votre arrivée.',
   },
@@ -20,7 +25,9 @@ const VALUES = [
 
 export default function Presentation() {
   usePageTitle('Présentation')
-  const minPrice = Math.min(...CARS.map((c) => c.price))
+  const { available: CARS } = useFleet()
+  const minPrice = CARS.length ? Math.min(...CARS.map((c) => c.price)) : 0
+  const categories = new Set(CARS.map((c) => c.category)).size
 
   return (
     <>
@@ -29,59 +36,75 @@ export default function Presentation() {
         subtitle="Run Express, la location de voiture pensée pour découvrir La Réunion en toute liberté."
         image={SLIDES[1]}
       />
-      <main className="page">
-        <section className="panel two-cols">
-          <div>
-            <h2>Notre mission</h2>
+      <main className="page about">
+        <section className="about-mission squircle">
+          <div className="about-text">
+            <p className="eyebrow dark">Notre mission</p>
+            <h2>Découvrir La Réunion, simplement</h2>
             <p>
               Des plages de l’Ouest aux cirques, en passant par le Piton de la Fournaise, La Réunion se découvre
               sur la route. Run Express vous propose des voitures fiables, simples à réserver et prêtes à partir,
               pour que vous profitiez de l’île sans contrainte.
             </p>
             <p>
-              Que vous soyez de passage pour quelques jours ou installé sur l’île, nous vous accompagnons avec une
-              flotte adaptée à chaque trajet : citadine pour la ville, SUV pour les routes de montagne, berline
-              premium pour plus de confort.
+              De passage pour quelques jours ou installé sur l’île, vous trouvez chez nous le véhicule adapté à
+              chaque trajet : citadine pour la ville, SUV pour les routes de montagne, berline premium pour plus
+              de confort.
             </p>
           </div>
-          <ul className="key-figures">
-            <li>
-              <strong>{CARS.length}</strong>
+          <ul className="about-figures">
+            <li className="squircle">
+              <span className="about-icon squircle" aria-hidden="true">
+                <Car size={22} strokeWidth={1.75} />
+              </span>
+              <strong>{categories}</strong>
               <span>catégories de véhicules</span>
             </li>
-            <li>
+            <li className="squircle">
+              <span className="about-icon squircle" aria-hidden="true">
+                <Euro size={22} strokeWidth={1.75} />
+              </span>
               <strong>dès {minPrice} €</strong>
-              <span>par jour</span>
+              <span>par jour, tout compris</span>
             </li>
-            <li>
+            <li className="squircle">
+              <span className="about-icon squircle" aria-hidden="true">
+                <Plane size={22} strokeWidth={1.75} />
+              </span>
               <strong>2</strong>
               <span>aéroports desservis</span>
             </li>
           </ul>
         </section>
 
-        <section>
-          <h2 className="page-section-title">Nos engagements</h2>
-          <div className="values">
-            {VALUES.map((v) => (
-              <article className="panel" key={v.title}>
-                <h3>{v.title}</h3>
-                <p className="muted">{v.text}</p>
+        <section className="about-values" aria-labelledby="values-title">
+          <div className="section-head">
+            <p className="eyebrow dark">Nos engagements</p>
+            <h2 id="values-title">Ce sur quoi vous pouvez compter</h2>
+          </div>
+          <div className="about-cards">
+            {VALUES.map(({ Icon, title, text }) => (
+              <article className="about-card squircle" key={title}>
+                <span className="about-icon squircle" aria-hidden="true">
+                  <Icon size={22} strokeWidth={1.75} />
+                </span>
+                <h3>{title}</h3>
+                <p>{text}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="panel cta">
+        <section className="about-cta squircle">
           <div>
             <h2>Prêt à prendre la route ?</h2>
-            <p className="muted">Consultez nos véhicules disponibles et réservez en quelques minutes.</p>
+            <p>Consultez nos véhicules disponibles et réservez en quelques minutes.</p>
           </div>
           <div className="actions">
             <Link className="btn btn-primary" to="/vehicules">
               Voir les véhicules
             </Link>
-            <Link className="btn btn-secondary" to="/contact">
+            <Link className="btn btn-outline-light" to="/contact">
               Nous contacter
             </Link>
           </div>

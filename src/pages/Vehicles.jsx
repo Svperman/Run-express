@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { CARS, CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
+import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
+import { useFleet } from '../fleet.jsx'
 import { CarSpecsInline } from '../components/CarSpecs.jsx'
 import { usePersistentState } from '../hooks.js'
 import { usePageTitle } from '../utils.js'
@@ -13,6 +14,7 @@ export default function Vehicles() {
   const { search, isValid, days } = useSearch()
   const [filters, setFilters] = usePersistentState('runexpress:filters', ALL)
   const filtersActive = filters.category !== 'all' || filters.gearbox !== 'all'
+  const { available: CARS } = useFleet()
   const cars = CARS.filter(
     (c) =>
       (filters.category === 'all' || c.category === filters.category) &&

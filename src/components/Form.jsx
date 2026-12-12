@@ -31,8 +31,9 @@ const listFr = (items) =>
  * Bouton principal. S'il n'est pas encore utilisable, il est grisé ET on explique pourquoi.
  * Il reste cliquable : un clic montre les champs à compléter.
  */
-export function SubmitButton({ id, children, isValid, missing }) {
+export function SubmitButton({ id, children, isValid, missing, busy = false }) {
   const reasonId = `${id}-reason`
+  if (busy) isValid = false
   return (
     <div className="submit-row">
       <button
@@ -45,8 +46,8 @@ export function SubmitButton({ id, children, isValid, missing }) {
         {children}
       </button>
       {!isValid && (
-        <p className="disabled-reason" id={reasonId}>
-          Bouton inactif : complétez ou corrigez {listFr(missing.map((m) => `«\u00a0${m}\u00a0»`))}.
+        <p className="disabled-reason" id={reasonId} aria-live="polite">
+          {busy ? 'Envoi en cours, patientez quelques secondes.' : <>Bouton inactif : complétez ou corrigez {listFr(missing.map((m) => `«\u00a0${m}\u00a0»`))}.</>}
         </p>
       )}
     </div>

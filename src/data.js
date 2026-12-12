@@ -20,7 +20,7 @@ export const commons = (file, width = 800) =>
 
 // Caractéristiques : places, portes, valises, carburant, clim. La boîte est dans « gearbox ».
 // extras : [icône, libellé, valeur] — icônes possibles : gps, seat.
-export const CARS = [
+export const DEFAULT_CARS = [
   {
     id: 'renault-clio',
     name: 'Renault Clio',
@@ -57,7 +57,17 @@ export const CARS = [
     specs: { seats: 5, doors: 4, bags: 3, fuel: 'Diesel', ac: true },
     extras: [['seat', 'Intérieur', 'Cuir']],
   },
-].map((car) => ({ ...car, image: commons(car.file), imageLarge: commons(car.file, 1600) }))
+].map((car) => ({ available: true, ...car }))
+
+// Photo : adresse directe (imageUrl) ou nom de fichier Wikimedia Commons (file).
+export const withImage = (car) => ({
+  ...car,
+  image: car.imageUrl || commons(car.file),
+  imageLarge: car.imageUrl || commons(car.file, 1600),
+})
+
+// Flotte par défaut, utilisée tant que l'administration n'a rien enregistré.
+export const CARS = DEFAULT_CARS.map(withImage)
 
 // Inclus dans toutes les locations : adaptez à votre offre.
 export const INCLUDED = ['Kilométrage illimité', 'Assistance 24 h/24', 'Assurance responsabilité civile', 'Annulation sans frais jusqu’à 48 h avant']

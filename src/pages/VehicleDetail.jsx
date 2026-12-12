@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CARS, CATEGORY_LABELS, GEARBOX_LABELS, INCLUDED } from '../data.js'
+import { CATEGORY_LABELS, GEARBOX_LABELS, INCLUDED } from '../data.js'
+import { useFleet } from '../fleet.jsx'
 import { CarSpecsGrid } from '../components/CarSpecs.jsx'
 import { usePageTitle } from '../utils.js'
 import { SearchForm, SearchSummary, useSearch } from '../search.jsx'
@@ -8,7 +9,8 @@ import NotFound from './NotFound.jsx'
 
 export default function VehicleDetail() {
   const { id } = useParams()
-  const car = CARS.find((c) => c.id === id)
+  const { cars, available } = useFleet()
+  const car = cars.find((c) => c.id === id)
   usePageTitle(car?.name ?? 'Véhicule introuvable')
   const navigate = useNavigate()
   const { isValid, days, update, errors } = useSearch()
@@ -17,7 +19,7 @@ export default function VehicleDetail() {
 
   if (!car) return <NotFound />
 
-  const others = CARS.filter((c) => c.id !== car.id)
+  const others = available.filter((c) => c.id !== car.id)
   const showForm = editing || !isValid
 
   const reserve = () => {
@@ -62,6 +64,17 @@ export default function VehicleDetail() {
           ))}
         </ul>
 
+        {car.available === false ? (
+          <section className="rental-box empty-state" aria-labelledby="rental-title">
+            <h2 id="rental-title" className="h-small">
+              Momentanément indisponible
+            </h2>
+            <p className="muted">Ce véhicule n’est pas proposé à la location en ce moment. Découvrez nos autres véhicules ci-dessous.</p>
+            <Link className="btn btn-primary" to="/vehicules">
+              Voir les véhicules disponibles
+            </Link>
+          </section>
+        ) : (
         <section className="rental-box" aria-labelledby="rental-title">
           <h2 id="rental-title" className="h-small">
             Votre location
@@ -112,6 +125,7 @@ export default function VehicleDetail() {
           </div>
           <p className="muted small">Paiement à la prise en charge. Annulation possible depuis la page Contact.</p>
         </section>
+        )}
 
         <nav className="other-cars" aria-label="Autres véhicules">
           <h2 className="h-small">Autres véhicules</h2>

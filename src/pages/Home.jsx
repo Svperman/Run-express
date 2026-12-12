@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { CARS, CATEGORY_LABELS, HERO_SLIDES, SLIDES } from '../data.js'
+import { CATEGORY_LABELS, HERO_SLIDES, SLIDES } from '../data.js'
+import { useFleet } from '../fleet.jsx'
 import { usePageTitle } from '../utils.js'
 import { SearchForm, useSearch } from '../search.jsx'
 import { CarSpecsInline } from '../components/CarSpecs.jsx'
@@ -8,10 +9,11 @@ export default function Home() {
   usePageTitle()
   const navigate = useNavigate()
   const { search } = useSearch()
-  const draftCar = CARS.find((c) => c.id === search.vehicleId)
+  const { cars: allCars, available: CARS } = useFleet()
+  const draftCar = allCars.find((c) => c.id === search.vehicleId)
 
   // Carrousel de fond : fondu automatique en CSS (@keyframes), aucun JavaScript.
-  const minPrice = Math.min(...CARS.map((c) => c.price))
+  const minPrice = CARS.length ? Math.min(...CARS.map((c) => c.price)) : 0
 
   return (
     <>

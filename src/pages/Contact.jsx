@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.jsx'
 import { DangerZone, Field, SubmitButton, UndoToast } from '../components/Form.jsx'
 import { CONTACT } from '../data.js'
 import { useForm } from '../hooks.js'
+import { api } from '../api.js'
 import { usePageTitle } from '../utils.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -22,6 +23,8 @@ export default function Contact() {
   usePageTitle('Contact')
   const [sent, setSent] = useState(null)
   const [undo, setUndo] = useState(null)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   const form = useForm({
     storageKey: 'runexpress:contact-draft',
@@ -43,13 +46,27 @@ export default function Contact() {
   })
   const hasDraft = Object.values(form.values).some((v) => String(v).trim())
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
+    if (sending) return
     if (!form.isValid) {
       form.revealErrors()
       return
     }
-    // À brancher sur un service d'envoi d'e-mail ou une API : pour l'instant, confirmation à l'écran.
+    setSending(true)
+    setSendError('')
+    try {
+      await api('messages', { method: 'POST', body: form.values })
+    } catch (err) {
+      setSending(false)
+      setSendError(
+        err.code === 'store_not_configured'
+          ? 'L’envoi de messages est momentanément indisponible. Votre message est gardé : réessayez plus tard ou appelez-nous.'
+          : `${err.message} Votre message est gardé.`,
+      )
+      return
+    }
+    setSending(false)
     setSent({ name: form.values.name, email: form.values.email })
     form.reset()
   }
@@ -108,7 +125,12 @@ export default function Contact() {
                       <textarea rows="6" {...form.field('message')} />
                     </Field>
                   </div>
-                  <SubmitButton id="contact-submit" isValid={form.isValid} missing={form.missingLabels}>
+                  {sendError && (
+                    <p className="form-alert" role="alert">
+                      ⚠ {sendError}
+                    </p>
+                  )}
+                  <SubmitButton id="contact-submit" isValid={form.isValid} missing={form.missingLabels} busy={sending}>
                     Envoyer le message
                   </SubmitButton>
                   {hasDraft && (

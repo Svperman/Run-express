@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CARS } from '../data.js'
+import { useFleet } from '../fleet.jsx'
+import { api } from '../api.js'
 import { useForm, usePersistentState } from '../hooks.js'
 import { usePageTitle } from '../utils.js'
 import { DangerZone, Field, Progress, SubmitButton, UndoToast } from '../components/Form.jsx'
@@ -22,9 +23,12 @@ const EMPTY = { lastName: '', firstName: '', email: '', phone: '', payment: 'age
 export default function Reservation() {
   usePageTitle('Réservation')
   const { search, isValid: searchValid, days, update } = useSearch()
-  const car = CARS.find((c) => c.id === search.vehicleId)
+  const { cars } = useFleet()
+  const car = cars.find((c) => c.id === search.vehicleId)
   const [confirmed, setConfirmed] = usePersistentState('runexpress:confirmed', null)
   const [undo, setUndo] = useState(null)
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
 
   const form = useForm({
     storageKey: 'runexpress:booking-draft',
@@ -54,9 +58,9 @@ export default function Reservation() {
       <main className="page-simple narrow">
         <Progress steps={[{ label: 'Véhicule', done: true }, { label: 'Coordonnées', done: true }, { label: 'Paiement', done: true }, { label: 'Confirmation', done: true }]} />
         <div className="panel confirmation" role="status">
-          <h1>✓ Réservation confirmée</h1>
+          <h1>✓ Demande de réservation envoyée</h1>
           <p>
-            Merci {confirmed.firstName} ! Votre réservation <strong>{confirmed.reference}</strong> est enregistrée.
+            Merci {confirmed.firstName} ! Votre demande <strong>{confirmed.reference}</strong> est bien enregistrée.
           </p>
           <ul className="recap-list">
             <li>
@@ -75,7 +79,7 @@ export default function Reservation() {
               <span>À payer à la prise en charge</span> <strong>{confirmed.total} €</strong>
             </li>
           </ul>
-          <p className="muted">Une confirmation sera envoyée à {confirmed.email}. Pensez à votre permis et à votre carte bancaire.</p>
+          <p className="muted">Nous vérifions la disponibilité et revenons vers vous à {confirmed.email} pour confirmer. Gardez votre référence. Le jour J : permis et carte bancaire.</p>
           <div className="actions">
             <Link className="btn btn-secondary" to="/vehicules" onClick={() => setConfirmed(null)}>
               Faire une autre réservation
@@ -117,8 +121,9 @@ export default function Reservation() {
   const missing = [...(searchValid ? [] : ['Votre location']), ...form.missingLabels]
   const canSubmit = searchValid && form.isValid
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault()
+    if (sending) return
     if (!searchValid) {
       document.getElementById('resa-city')?.focus()
       return
@@ -127,15 +132,45 @@ export default function Reservation() {
       form.revealErrors()
       return
     }
+    setSending(true)
+    setSendError('')
+    let result
+    try {
+      result = await api('reservations', {
+        method: 'POST',
+        body: {
+          carId: car.id,
+          city: search.city,
+          startDate: search.startDate,
+          startTime: search.startTime,
+          endDate: search.endDate,
+          endTime: search.endTime,
+          lastName: values.lastName,
+          firstName: values.firstName,
+          email: values.email,
+          phone: values.phone,
+          terms: values.terms,
+        },
+      })
+    } catch (err) {
+      setSending(false)
+      setSendError(
+        err.code === 'store_not_configured'
+          ? 'La réservation en ligne est momentanément indisponible. Vos informations sont gardées : réessayez plus tard ou contactez-nous.'
+          : `${err.message} Vos informations sont gardées.`,
+      )
+      return
+    }
+    setSending(false)
     setConfirmed({
-      reference: `RX-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+      reference: result.reference,
       firstName: values.firstName,
       email: values.email,
       car: car.name,
       city: search.city,
       start: formatDateTime(search.startDate, search.startTime),
       end: formatDateTime(search.endDate, search.endTime),
-      total,
+      total: result.total,
     })
     form.reset()
     update({ vehicleId: '' })
@@ -224,8 +259,13 @@ export default function Reservation() {
             )}
           </fieldset>
 
-          <SubmitButton id="resa-submit" isValid={canSubmit} missing={missing}>
-            Confirmer la réservation
+          {sendError && (
+            <p className="form-alert" role="alert">
+              ⚠ {sendError}
+            </p>
+          )}
+          <SubmitButton id="resa-submit" isValid={canSubmit} missing={missing} busy={sending}>
+            {sending ? 'Envoi en cours…' : 'Envoyer ma demande de réservation'}
           </SubmitButton>
 
           {hasDraft && (

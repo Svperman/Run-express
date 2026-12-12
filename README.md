@@ -72,3 +72,15 @@ git pull
 npm install
 npm run dev
 ```
+
+## Administration (`/admin`)
+
+Page à part (absente du menu et du plan du site, non indexée) : tableau de bord, réservations,
+flotte et prix, messages de contact.
+
+- Serveur : fonctions Vercel dans `api/` (code commun dans `server/`).
+- Données : Upstash Redis, ajouté depuis Vercel > Storage (variables `KV_REST_API_URL` et `KV_REST_API_TOKEN`).
+- Connexion : variable d'environnement `ADMIN_PASSWORD` (10 caractères minimum), vérifiée côté serveur.
+  Session de 12 h (cookie HttpOnly signé), 5 essais puis blocage de 15 minutes.
+- En local (`npm run dev`), l'API tourne aussi, avec un stockage en mémoire :
+  `ADMIN_PASSWORD=un-mot-de-passe npm run dev`.

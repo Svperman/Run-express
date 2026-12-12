@@ -11,6 +11,8 @@ import Vehicles from './pages/Vehicles.jsx'
 import VehicleDetail from './pages/VehicleDetail.jsx'
 import Reservation from './pages/Reservation.jsx'
 import { SearchProvider } from './search.jsx'
+import { FleetProvider } from './fleet.jsx'
+import Admin from './pages/Admin.jsx'
 
 // Garde la position : retour arrière / rechargement = même endroit qu'avant ;
 // nouvelle page = en haut (sauf lien vers une ancre, géré par la page).
@@ -46,7 +48,11 @@ function ScrollManager() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  // L'administration a sa propre mise en page, sans l'en-tête ni le pied de page du site.
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return <Admin />
   return (
+    <FleetProvider>
     <SearchProvider>
       <ScrollManager />
       <Header />
@@ -62,5 +68,6 @@ export default function App() {
       </Routes>
       <Footer />
     </SearchProvider>
+    </FleetProvider>
   )
 }
