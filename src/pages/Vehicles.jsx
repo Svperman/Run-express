@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
-import { useFleet } from '../fleet.jsx'
+import { useFleet, useUnavailable } from '../fleet.jsx'
 import { CarSpecsInline } from '../components/CarSpecs.jsx'
 import { usePersistentState } from '../hooks.js'
 import { usePageTitle } from '../utils.js'
@@ -15,6 +15,7 @@ export default function Vehicles() {
   const [filters, setFilters] = usePersistentState('runexpress:filters', ALL)
   const filtersActive = filters.category !== 'all' || filters.gearbox !== 'all'
   const { available: CARS } = useFleet()
+  const taken = useUnavailable()
   const cars = CARS.filter(
     (c) =>
       (filters.category === 'all' || c.category === filters.category) &&
@@ -60,10 +61,11 @@ export default function Vehicles() {
 
       {cars.length ? (
         <ul className="vehicle-list">
-          {cars.map((car) => {
+          {[...cars].sort((a, b) => taken.has(a.id) - taken.has(b.id)).map((car) => {
             const selected = car.id === search.vehicleId
+            const isTaken = taken.has(car.id)
             return (
-              <li key={car.id} className={`vehicle-row ${selected ? 'selected' : ''}`}>
+              <li key={car.id} className={`vehicle-row ${selected ? 'selected' : ''} ${isTaken ? 'is-taken' : ''}`}>
                 <img src={car.image} alt={car.name} loading="lazy" />
                 <div className="vehicle-row-info">
                   <h2>
@@ -79,7 +81,8 @@ export default function Vehicles() {
                   <p>
                     <strong>{car.price} €</strong> / jour
                   </p>
-                  {isValid && (
+                  {isTaken && <p className="taken-note">Déjà loué à ces dates</p>}
+                  {isValid && !isTaken && (
                     <p className="muted">
                       {car.price * days} € pour {days} jour{days > 1 ? 's' : ''}
                     </p>

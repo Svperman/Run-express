@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useFleet } from '../fleet.jsx'
-import { CGL_VERSION } from '../data.js'
+import { useFleet, useUnavailable } from '../fleet.jsx'
+import { CGL_VERSION, OPTIONS, optionLabel, optionPrice, optionsTotal } from '../data.js'
 import { api } from '../api.js'
 import { useForm, usePersistentState } from '../hooks.js'
 import { usePageTitle } from '../utils.js'
@@ -15,16 +15,18 @@ const FIELDS = {
   firstName: { id: 'first-name', label: 'Prénom' },
   email: { id: 'email', label: 'E-mail', hint: 'Nous y envoyons la confirmation.' },
   phone: { id: 'phone', label: 'Téléphone', hint: 'Utile si nous devons vous joindre le jour J.' },
+  deliveryAddress: { id: 'delivery-address', label: 'Adresse de livraison', hint: 'Hôtel ou domicile : adresse complète et commune.' },
   payment: { id: 'pay-agency', label: 'Mode de paiement' },
   terms: { id: 'terms', label: 'Conditions générales' },
 }
 
-const EMPTY = { lastName: '', firstName: '', email: '', phone: '', payment: 'agency', terms: false }
+const EMPTY = { lastName: '', firstName: '', email: '', phone: '', options: [], deliveryAddress: '', payment: 'agency', terms: false }
 
 export default function Reservation() {
   usePageTitle('Réservation')
   const { search, isValid: searchValid, days, update } = useSearch()
   const { cars } = useFleet()
+  const taken = useUnavailable()
   const car = cars.find((c) => c.id === search.vehicleId)
   const [confirmed, setConfirmed] = usePersistentState('runexpress:confirmed', null)
   const [undo, setUndo] = useState(null)
@@ -44,6 +46,8 @@ export default function Reservation() {
       const digits = v.phone.replace(/\D/g, '')
       if (v.phone.trim() && (digits.length < 9 || digits.length > 15))
         e.phone = 'Vérifiez le numéro : 10 chiffres attendus, par exemple 0692 12 34 56.'
+      if ((v.options || []).includes('delivery') && v.deliveryAddress.trim().length < 8)
+        e.deliveryAddress = 'Indiquez l’adresse où livrer la voiture (nom de l’hôtel ou rue, et commune).'
       if (v.payment !== 'agency') e.payment = 'Choisissez « Payer à la prise en charge ».'
       if (!v.terms) e.terms = 'Cochez la case pour accepter les conditions générales de location.'
       return e
@@ -51,7 +55,10 @@ export default function Reservation() {
   })
   const { values } = form
   const hasDraft = Boolean(values.lastName || values.firstName || values.email || values.phone)
-  const total = car ? car.price * days : 0
+  const chosen = OPTIONS.filter((o) => (values.options || []).includes(o.id))
+  const total = car ? car.price * days + optionsTotal(values.options, days) : 0
+  const toggleOption = (id, on) =>
+    form.setValue('options', on ? [...new Set([...(values.options || []), id])] : (values.options || []).filter((x) => x !== id))
 
   // ---------- Confirmation ----------
   if (confirmed && !car) {
@@ -150,6 +157,8 @@ export default function Reservation() {
           firstName: values.firstName,
           email: values.email,
           phone: values.phone,
+          options: values.options || [],
+          deliveryAddress: values.deliveryAddress,
           terms: values.terms,
           termsVersion: CGL_VERSION,
         },
@@ -222,6 +231,35 @@ export default function Reservation() {
           </fieldset>
 
           <fieldset>
+            <legend>
+              Options <span className="optional">(facultatif)</span>
+            </legend>
+            <div className="option-list">
+              {OPTIONS.map((o) => {
+                const on = (values.options || []).includes(o.id)
+                return (
+                  <label key={o.id} className={`option-item ${on ? 'selected' : ''}`}>
+                    <input type="checkbox" checked={on} onChange={(e) => toggleOption(o.id, e.target.checked)} />
+                    <span>
+                      <strong>{o.label}</strong>
+                      {o.hint && <small>{o.hint}</small>}
+                    </span>
+                    <span className="option-price">
+                      {optionLabel(o)}
+                      {on && searchValid && o.per === 'day' && <small>{optionPrice(o, days)} € pour {days} j</small>}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+            {(values.options || []).includes('delivery') && (
+              <Field {...FIELDS.deliveryAddress} error={form.errorFor('deliveryAddress')}>
+                <input autoComplete="street-address" {...form.field('deliveryAddress')} />
+              </Field>
+            )}
+          </fieldset>
+
+          <fieldset>
             <legend>Paiement</legend>
             <div className="pay-options" role="radiogroup" aria-label="Mode de paiement">
               <label className={`pay-option ${values.payment === 'agency' ? 'selected' : ''}`}>
@@ -263,6 +301,12 @@ export default function Reservation() {
             )}
           </fieldset>
 
+          {car && searchValid && taken.has(car.id) && (
+            <p className="form-alert" role="alert">
+              ⚠ Ce véhicule est déjà loué à ces dates. <Link to={`/vehicules/${car.id}`}>Changer les dates</Link> ou{' '}
+              <Link to="/vehicules">choisir un autre véhicule</Link>.
+            </p>
+          )}
           {sendError && (
             <p className="form-alert" role="alert">
               ⚠ {sendError}
@@ -305,8 +349,13 @@ export default function Reservation() {
                 <span>
                   {days} jour{days > 1 ? 's' : ''} × {car.price} €
                 </span>{' '}
-                <strong>{total} €</strong>
+                <strong>{car.price * days} €</strong>
               </li>
+              {chosen.map((o) => (
+                <li key={o.id}>
+                  <span>{o.label}</span> <strong>{optionPrice(o, days)} €</strong>
+                </li>
+              ))}
               <li className="recap-total">
                 <span>Total à payer (TTC)</span> <strong>{total} €</strong>
               </li>

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useSearch } from './search.jsx'
 import { CARS, withImage } from './data.js'
 import { api } from './api.js'
 
@@ -19,3 +20,22 @@ export function FleetProvider({ children }) {
 }
 
 export const useFleet = () => useContext(FleetContext)
+
+/** Véhicules déjà loués aux dates de la recherche en cours (Set d'identifiants). */
+export function useUnavailable() {
+  const { search, isValid } = useSearch()
+  const [ids, setIds] = useState(() => new Set())
+  const { startDate, startTime, endDate, endTime } = search
+  useEffect(() => {
+    if (!isValid) return setIds(new Set())
+    let alive = true
+    const q = new URLSearchParams({ startDate, startTime, endDate, endTime })
+    api(`availability?${q}`)
+      .then((d) => alive && setIds(new Set(d.unavailable || [])))
+      .catch(() => alive && setIds(new Set()))
+    return () => {
+      alive = false
+    }
+  }, [isValid, startDate, startTime, endDate, endTime])
+  return ids
+}

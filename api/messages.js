@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { HttpError, clientIp, readBody, route } from '../server/http.js'
 import { hit, hset } from '../server/store.js'
+import { notifyOwnerMessage } from '../server/email.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const SUBJECTS = ['Question sur une réservation', 'Modifier ou annuler une réservation', 'Demande de devis', 'Autre']
@@ -17,6 +18,8 @@ export default route(['POST'], async (req) => {
   if (!SUBJECTS.includes(m.subject)) throw new HttpError(400, 'Choisissez un sujet.')
   if (m.message.length < 10) throw new HttpError(400, 'Votre message est trop court.')
   const id = `M-${randomBytes(5).toString('hex')}`
-  await hset('rx:messages', id, { id, createdAt: new Date().toISOString(), read: false, ...m })
+  const message = { id, createdAt: new Date().toISOString(), read: false, ...m }
+  await hset('rx:messages', id, message)
+  await notifyOwnerMessage(message)
   return { ok: true }
 })

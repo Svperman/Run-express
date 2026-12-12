@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { CATEGORY_LABELS, GEARBOX_LABELS, INCLUDED } from '../data.js'
-import { useFleet } from '../fleet.jsx'
+import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
+import PriceDetails from '../components/PriceDetails.jsx'
+import { useFleet, useUnavailable } from '../fleet.jsx'
 import { CarSpecsGrid } from '../components/CarSpecs.jsx'
 import { usePageTitle } from '../utils.js'
 import { SearchForm, SearchSummary, useSearch } from '../search.jsx'
@@ -10,6 +11,7 @@ import NotFound from './NotFound.jsx'
 export default function VehicleDetail() {
   const { id } = useParams()
   const { cars, available } = useFleet()
+  const taken = useUnavailable()
   const car = cars.find((c) => c.id === id)
   usePageTitle(car?.name ?? 'Véhicule introuvable')
   const navigate = useNavigate()
@@ -57,12 +59,7 @@ export default function VehicleDetail() {
 
         <CarSpecsGrid car={car} />
 
-        <h2 className="h-small">Inclus dans la location</h2>
-        <ul className="included">
-          {INCLUDED.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        <PriceDetails />
 
         {car.available === false ? (
           <section className="rental-box empty-state" aria-labelledby="rental-title">
@@ -107,6 +104,21 @@ export default function VehicleDetail() {
             </p>
           )}
 
+          {isValid && taken.has(car.id) ? (
+            <div className="taken-box" role="status">
+              <p>
+                <strong>Déjà loué à ces dates.</strong> Changez vos dates ou choisissez un autre véhicule.
+              </p>
+              <div className="actions">
+                <button type="button" className="btn btn-secondary" onClick={() => setEditing(true)}>
+                  Changer les dates
+                </button>
+                <Link className="btn btn-link" to="/vehicules">
+                  Voir les véhicules disponibles
+                </Link>
+              </div>
+            </div>
+          ) : (
           <div className="submit-row">
             <button
               type="button"
@@ -123,6 +135,7 @@ export default function VehicleDetail() {
               </p>
             )}
           </div>
+          )}
           <p className="muted small">Paiement à la prise en charge. Annulation possible depuis la page Contact.</p>
         </section>
         )}

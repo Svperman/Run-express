@@ -72,6 +72,23 @@ export const CARS = DEFAULT_CARS.map(withImage)
 // Inclus dans toutes les locations : adaptez à votre offre.
 export const INCLUDED = ['Kilométrage illimité', 'Assistance 24 h/24', 'Assurance responsabilité civile', 'Annulation sans frais jusqu’à 48 h avant']
 
+// Ce qui n'est pas compris dans le prix : affiché sur chaque fiche véhicule.
+export const NOT_INCLUDED = ['Carburant : véhicule remis avec le plein, à rendre avec le plein', 'Amendes et contraventions', 'Franchise en cas de dommages ou de vol', 'Options ci-dessous']
+
+// Options payantes proposées à la réservation. Prix en euros TTC : adaptez-les à vos tarifs.
+// per: 'day' = par jour de location, 'rental' = une fois par location.
+export const OPTIONS = [
+  { id: 'child-seat', label: 'Siège enfant ou rehausseur', price: 5, per: 'day' },
+  { id: 'extra-driver', label: 'Conducteur supplémentaire', price: 5, per: 'day' },
+  { id: 'delivery', label: 'Livraison à l’hôtel ou au domicile', price: 25, per: 'rental', hint: 'Nous apportons et récupérons la voiture à l’adresse indiquée.' },
+]
+
+export const optionPrice = (o, days) => (o.per === 'day' ? o.price * days : o.price)
+export const optionLabel = (o) => `${o.price} € ${o.per === 'day' ? '/ jour' : 'par location'}`
+/** Total des options choisies (liste d'identifiants). */
+export const optionsTotal = (ids, days) =>
+  OPTIONS.filter((o) => (ids || []).includes(o.id)).reduce((sum, o) => sum + optionPrice(o, days), 0)
+
 export const CATEGORY_LABELS = { citadine: 'Citadine', suv: 'SUV', premium: 'Premium' }
 export const GEARBOX_LABELS = { manual: 'Boîte manuelle', automatic: 'Boîte automatique' }
 

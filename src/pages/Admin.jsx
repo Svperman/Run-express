@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CalendarCheck, Car, Euro, Inbox, LayoutDashboard, LogOut, Mail, Phone } from 'lucide-react'
 import { api } from '../api.js'
@@ -163,7 +163,15 @@ function Dashboard({ onLogout }) {
   const [tab, setTab] = usePersistentState('runexpress:admin-tab', 'overview')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [toast, setToast] = useState(null)
+  const [toast, setToastState] = useState(null)
+  // Un nouveau message remplace l'ancien : l'action différée de l'ancien (e-mail d'annulation) part aussitôt.
+  const toastRef = useRef(null)
+  const setToast = useCallback((t) => {
+    const prev = toastRef.current
+    toastRef.current = t
+    if (prev && prev !== t) prev.onExpire?.()
+    setToastState(t)
+  }, [])
 
   const load = useCallback(() => {
     setError('')
@@ -235,7 +243,19 @@ function Dashboard({ onLogout }) {
         {data && tab === 'messages' && <Messages list={data.messages} call={call} setMessages={setMessages} setToast={setToast} />}
       </main>
 
-      <UndoToast message={toast?.message || ''} onUndo={toast?.undo} onClose={() => setToast(null)} />
+      <UndoToast
+        message={toast?.message || ''}
+        onUndo={
+          toast?.undo &&
+          (() => {
+            const t = toastRef.current
+            toastRef.current = null
+            setToastState(null)
+            t?.undo()
+          })
+        }
+        onClose={() => setToast(null)}
+      />
     </div>
   )
 }
@@ -287,6 +307,19 @@ function Overview({ data, goTo }) {
           <span>véhicules disponibles</span>
         </button>
       </div>
+
+      {!data.email?.client && (
+        <section className="panel admin-notice" aria-labelledby="mail-title">
+          <h2 id="mail-title" className="h-small">
+            E-mails automatiques : {data.email?.owner ? 'alertes activées, e-mails clients désactivés' : 'désactivés'}
+          </h2>
+          <p className="muted">
+            {data.email?.owner
+              ? 'Vous recevez les alertes. Pour écrire aussi aux clients (confirmation, annulation), vérifiez votre nom de domaine dans Resend puis ajoutez la variable EMAIL_FROM dans Vercel.'
+              : 'Pour être prévenu de chaque réservation et écrire aux clients : créez un compte gratuit sur resend.com, puis ajoutez RESEND_API_KEY et OWNER_EMAIL dans Vercel (Settings, Environment Variables) et redéployez.'}
+          </p>
+        </section>
+      )}
 
       <section className="panel" aria-labelledby="upcoming-title">
         <h2 id="upcoming-title" className="h-small">
@@ -340,17 +373,21 @@ function Reservations({ list, call, onChange, setToast }) {
     setBusyId(r.id)
     setError('')
     try {
-      const { reservation } = await call('reservation-status', { id: r.id, status })
-      onChange(reservation)
+      // L'e-mail d'annulation part seulement à la fin du délai « Annuler » (8 s).
+      const res = await call('reservation-status', { id: r.id, status, notify: !undoable })
+      onChange(res.reservation)
+      const mail = res.clientEmails ? (res.emailSent ? ` E-mail envoyé à ${r.email}.` : ' L’e-mail au client n’a pas pu partir.') : ''
       if (undoable)
         setToast({
-          message: `Réservation ${r.id} annulée.`,
+          message: `Réservation ${r.id} annulée.${res.clientEmails ? ' Le client sera prévenu par e-mail.' : ''}`,
           undo: async () => {
             setToast(null)
-            const back = await call('reservation-status', { id: r.id, status: r.status }).catch(() => null)
+            const back = await call('reservation-status', { id: r.id, status: r.status, notify: false }).catch(() => null)
             if (back) onChange(back.reservation)
           },
+          onExpire: () => call('reservation-notify', { id: r.id }).catch(() => {}),
         })
+      else if (status === 'confirmed') setToast({ message: `Réservation ${r.id} confirmée.${mail}` })
     } catch (e) {
       setError(`${r.id} : ${e.message}`)
     } finally {
@@ -431,12 +468,21 @@ function Reservations({ list, call, onChange, setToast }) {
                     <dt>Retour</dt>
                     <dd>{when(r.endDate, r.endTime)}</dd>
                   </div>
+                  {r.options?.length > 0 && (
+                    <div>
+                      <dt>Options</dt>
+                      <dd>
+                        {r.options.map((o) => `${o.label} (${euro(o.price)})`).join(', ')}
+                        {r.deliveryAddress && <span className="muted small"> — livraison : {r.deliveryAddress}</span>}
+                      </dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Total</dt>
                     <dd>
                       {euro(r.total)}{' '}
                       <span className="muted small">
-                        ({plural(r.days, 'jour')} × {euro(r.price)})
+                        ({plural(r.days, 'jour')} × {euro(r.price)}{r.options?.length ? ' + options' : ''})
                       </span>
                     </dd>
                   </div>
@@ -495,6 +541,7 @@ const NEW_CAR = {
   category: 'citadine',
   gearbox: 'manual',
   price: 45,
+  quantity: 1,
   available: true,
   description: '',
   specs: { seats: 5, doors: 5, bags: 2, fuel: 'Essence', ac: true },
@@ -628,6 +675,9 @@ function Fleet({ cars, call, onSaved, setToast }) {
                     </Field>
                     <Field id={`car-bags-${key}`} label="Valises">
                       <input id={`car-bags-${key}`} type="number" min="0" max="9" value={c.specs.bags} onChange={(e) => updateSpec(i, { bags: Number(e.target.value) })} />
+                    </Field>
+                    <Field id={`car-qty-${key}`} label="Voitures de ce modèle" hint="Pour savoir combien de locations en même temps.">
+                      <input id={`car-qty-${key}`} type="number" min="1" max="50" value={c.quantity ?? 1} onChange={(e) => update(i, { quantity: Number(e.target.value) })} />
                     </Field>
                     <div className="field">
                       <span className="field-label">Climatisation</span>

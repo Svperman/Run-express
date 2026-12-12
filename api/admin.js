@@ -3,6 +3,7 @@ import { adminConfigured, isAdmin, login, logout, requireAdmin } from '../server
 import { cleanFleet, getFleet, saveFleet } from '../server/fleet.js'
 import { hdel, hget, hset, hvalues, storeConfigured } from '../server/store.js'
 import { purgeExpired } from '../server/retention.js'
+import { clientEmailsEnabled, emailClientStatus, ownerEmailsEnabled } from '../server/email.js'
 
 const STATUSES = ['pending', 'confirmed', 'cancelled']
 const byNewest = (a, b) => (a.createdAt < b.createdAt ? 1 : -1)
@@ -16,6 +17,8 @@ export default route(['GET', 'POST'], async (req, res) => {
       admin: isAdmin(req),
       passwordConfigured: adminConfigured(),
       storeConfigured: storeConfigured() || !process.env.VERCEL,
+      ownerEmails: ownerEmailsEnabled(),
+      clientEmails: clientEmailsEnabled(),
     }
   }
   if (action === 'login' && req.method === 'POST') {
@@ -34,7 +37,12 @@ export default route(['GET', 'POST'], async (req, res) => {
     const [all, allMessages, cars] = await Promise.all([hvalues('rx:reservations'), hvalues('rx:messages'), getFleet()])
     // Durées de conservation (politique de confidentialité) appliquées à chaque ouverture de l'administration.
     const { reservations, messages } = await purgeExpired(all, allMessages)
-    return { reservations: reservations.sort(byNewest), messages: messages.sort(byNewest), cars }
+    return {
+      reservations: reservations.sort(byNewest),
+      messages: messages.sort(byNewest),
+      cars,
+      email: { owner: ownerEmailsEnabled(), client: clientEmailsEnabled() },
+    }
   }
   if (req.method !== 'POST') throw new HttpError(405, 'Méthode non autorisée.')
   const b = await readBody(req)
@@ -45,7 +53,13 @@ export default route(['GET', 'POST'], async (req, res) => {
     if (!r) throw new HttpError(404, 'Réservation introuvable.')
     const updated = { ...r, status: b.status, updatedAt: new Date().toISOString() }
     await hset('rx:reservations', r.id, updated)
-    return { reservation: updated }
+    const emailSent = b.notify === false ? false : await emailClientStatus(updated)
+    return { reservation: updated, emailSent, clientEmails: clientEmailsEnabled() }
+  }
+  if (action === 'reservation-notify') {
+    const r = await hget('rx:reservations', String(b.id))
+    if (!r) throw new HttpError(404, 'Réservation introuvable.')
+    return { emailSent: await emailClientStatus(r) }
   }
   if (action === 'message-read') {
     const m = await hget('rx:messages', String(b.id))

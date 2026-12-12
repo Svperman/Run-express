@@ -33,6 +33,8 @@ export function cleanFleet(input) {
     if (!id) fail('nom invalide.')
     if (ids.has(id)) fail('deux véhicules portent le même nom.')
     ids.add(id)
+    const quantity = int(c.quantity ?? 1, 1, 50)
+    if (quantity === null) fail('le nombre de voitures doit être un entier entre 1 et 50.')
     const price = int(c.price, 1, 2000)
     if (price === null) fail('le prix par jour doit être un nombre entier entre 1 et 2000 €.')
     if (!CATEGORY_LABELS[c.category]) fail('choisissez une catégorie.')
@@ -59,6 +61,7 @@ export function cleanFleet(input) {
       category: c.category,
       gearbox: c.gearbox,
       price,
+      quantity,
       available: c.available !== false,
       description: text(c.description, 600),
       specs: { seats, doors, bags, fuel: s.fuel, ac: Boolean(s.ac) },
