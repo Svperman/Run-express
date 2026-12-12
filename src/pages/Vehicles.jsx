@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CARS, CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
+import { CarSpecsInline } from '../components/CarSpecs.jsx'
 import { usePersistentState } from '../hooks.js'
 import { usePageTitle } from '../utils.js'
 import { Field } from '../components/Form.jsx'
@@ -70,13 +71,7 @@ export default function Vehicles() {
                   <p className="muted">
                     {CATEGORY_LABELS[car.category]} · {GEARBOX_LABELS[car.gearbox]}
                   </p>
-                  <div className="tags">
-                    {car.tags.map((t) => (
-                      <span className="tag" key={t}>
-                        {t}
-                      </span>
-                    ))}
-                  </div>
+                  <CarSpecsInline car={car} />
                 </div>
                 <div className="vehicle-row-price">
                   <p>

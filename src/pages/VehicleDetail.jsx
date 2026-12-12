@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CARS, CATEGORY_LABELS, GEARBOX_LABELS, INCLUDED } from '../data.js'
+import { CarSpecsGrid } from '../components/CarSpecs.jsx'
 import { usePageTitle } from '../utils.js'
 import { SearchForm, SearchSummary, useSearch } from '../search.jsx'
 import NotFound from './NotFound.jsx'
@@ -52,14 +53,7 @@ export default function VehicleDetail() {
         </p>
         <p className="split-desc">{car.description}</p>
 
-        <dl className="specs">
-          {car.specs.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <CarSpecsGrid car={car} />
 
         <h2 className="h-small">Inclus dans la location</h2>
         <ul className="included">

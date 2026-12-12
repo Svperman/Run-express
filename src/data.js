@@ -18,6 +18,8 @@ export const HERO_SLIDES = [
 export const commons = (file, width = 800) =>
   `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`
 
+// Caractéristiques : places, portes, valises, carburant, clim. La boîte est dans « gearbox ».
+// extras : [icône, libellé, valeur] — icônes possibles : gps, seat.
 export const CARS = [
   {
     id: 'renault-clio',
@@ -25,18 +27,11 @@ export const CARS = [
     category: 'citadine',
     gearbox: 'manual',
     price: 39,
-    tags: ['5 places', 'Essence', 'Climatisation'],
     file: 'Renault_Clio_R.S._Line_(V)_–_f_17102021.jpg',
     description:
       'Compacte et économique, la Clio se faufile partout : idéale pour la ville, le littoral et les petites routes des Hauts.',
-    specs: [
-      ['Places', '5'],
-      ['Portes', '5'],
-      ['Bagages', '2 valises'],
-      ['Carburant', 'Essence'],
-      ['Boîte', 'Manuelle'],
-      ['Climatisation', 'Oui'],
-    ],
+    specs: { seats: 5, doors: 5, bags: 2, fuel: 'Essence', ac: true },
+    extras: [],
   },
   {
     id: 'peugeot-3008',
@@ -44,18 +39,11 @@ export const CARS = [
     category: 'suv',
     gearbox: 'manual',
     price: 59,
-    tags: ['5 places', 'Hybride', 'GPS inclus'],
     file: '2021_Peugeot_3008_B_Hybrid4_1X7A5797.jpg',
     description:
       'Spacieux et confortable, le 3008 hybride est parfait en famille ou entre amis, de la route des Laves aux cirques.',
-    specs: [
-      ['Places', '5'],
-      ['Portes', '5'],
-      ['Bagages', '4 valises'],
-      ['Carburant', 'Hybride'],
-      ['Boîte', 'Manuelle'],
-      ['GPS', 'Inclus'],
-    ],
+    specs: { seats: 5, doors: 5, bags: 4, fuel: 'Hybride', ac: true },
+    extras: [['gps', 'GPS', 'Inclus']],
   },
   {
     id: 'bmw-serie-3',
@@ -63,18 +51,11 @@ export const CARS = [
     category: 'premium',
     gearbox: 'automatic',
     price: 89,
-    tags: ['5 places', 'Diesel', 'Cuir'],
     file: 'BMW_3-Series_F30_China_2014-04-14.jpg',
     description:
       'Berline premium à boîte automatique, sellerie cuir : le confort pour vos déplacements professionnels ou un séjour d’exception.',
-    specs: [
-      ['Places', '5'],
-      ['Portes', '4'],
-      ['Bagages', '3 valises'],
-      ['Carburant', 'Diesel'],
-      ['Boîte', 'Automatique'],
-      ['Intérieur', 'Cuir'],
-    ],
+    specs: { seats: 5, doors: 4, bags: 3, fuel: 'Diesel', ac: true },
+    extras: [['seat', 'Intérieur', 'Cuir']],
   },
 ].map((car) => ({ ...car, image: commons(car.file), imageLarge: commons(car.file, 1600) }))
 

@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { CARS, CATEGORY_LABELS, HERO_SLIDES, SLIDES } from '../data.js'
 import { usePageTitle } from '../utils.js'
 import { SearchForm, useSearch } from '../search.jsx'
+import { CarSpecsInline } from '../components/CarSpecs.jsx'
 
 export default function Home() {
   usePageTitle()
@@ -96,6 +97,7 @@ export default function Home() {
                         <small>
                           {CATEGORY_LABELS[car.category]} · {car.price} € / jour
                         </small>
+                        <CarSpecsInline car={car} only={['seats', 'bags', 'gearbox', 'ac']} />
                       </span>
                     </Link>
                   </li>
