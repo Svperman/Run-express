@@ -1,0 +1,283 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CARS } from '../data.js'
+import { useForm, usePersistentState } from '../hooks.js'
+import { usePageTitle } from '../utils.js'
+import { DangerZone, Field, Progress, SubmitButton, UndoToast } from '../components/Form.jsx'
+import { SearchForm, formatDateTime, useSearch } from '../search.jsx'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+const FIELDS = {
+  lastName: { id: 'last-name', label: 'Nom' },
+  firstName: { id: 'first-name', label: 'Prénom' },
+  email: { id: 'email', label: 'E-mail', hint: 'Nous y envoyons la confirmation.' },
+  phone: { id: 'phone', label: 'Téléphone', hint: 'Utile si nous devons vous joindre le jour J.' },
+  payment: { id: 'pay-agency', label: 'Mode de paiement' },
+  terms: { id: 'terms', label: 'Conditions générales' },
+}
+
+const EMPTY = { lastName: '', firstName: '', email: '', phone: '', payment: 'agency', terms: false }
+
+export default function Reservation() {
+  usePageTitle('Réservation')
+  const { search, isValid: searchValid, days, update } = useSearch()
+  const car = CARS.find((c) => c.id === search.vehicleId)
+  const [confirmed, setConfirmed] = usePersistentState('runexpress:confirmed', null)
+  const [undo, setUndo] = useState(null)
+
+  const form = useForm({
+    storageKey: 'runexpress:booking-draft',
+    initial: EMPTY,
+    fields: FIELDS,
+    validate: (v) => {
+      const e = {}
+      if (!v.lastName.trim()) e.lastName = 'Indiquez votre nom, tel qu’il figure sur votre permis.'
+      if (!v.firstName.trim()) e.firstName = 'Indiquez votre prénom.'
+      if (!v.email.trim()) e.email = 'Indiquez votre e-mail pour recevoir la confirmation.'
+      else if (!EMAIL_RE.test(v.email.trim())) e.email = 'Adresse incomplète : vérifiez le « @ » et la fin (exemple : nom@exemple.com).'
+      const digits = v.phone.replace(/\D/g, '')
+      if (v.phone.trim() && (digits.length < 9 || digits.length > 15))
+        e.phone = 'Vérifiez le numéro : 10 chiffres attendus, par exemple 0692 12 34 56.'
+      if (v.payment !== 'agency') e.payment = 'Choisissez « Payer à la prise en charge ».'
+      if (!v.terms) e.terms = 'Cochez la case pour accepter les conditions générales de location.'
+      return e
+    },
+  })
+  const { values } = form
+  const hasDraft = Boolean(values.lastName || values.firstName || values.email || values.phone)
+  const total = car ? car.price * days : 0
+
+  // ---------- Confirmation ----------
+  if (confirmed && !car) {
+    return (
+      <main className="page-simple narrow">
+        <Progress steps={[{ label: 'Véhicule', done: true }, { label: 'Coordonnées', done: true }, { label: 'Paiement', done: true }, { label: 'Confirmation', done: true }]} />
+        <div className="panel confirmation" role="status">
+          <h1>✓ Réservation confirmée</h1>
+          <p>
+            Merci {confirmed.firstName} ! Votre réservation <strong>{confirmed.reference}</strong> est enregistrée.
+          </p>
+          <ul className="recap-list">
+            <li>
+              <span>Véhicule</span> <strong>{confirmed.car}</strong>
+            </li>
+            <li>
+              <span>Lieu</span> <strong>{confirmed.city}</strong>
+            </li>
+            <li>
+              <span>Départ</span> <strong>{confirmed.start}</strong>
+            </li>
+            <li>
+              <span>Retour</span> <strong>{confirmed.end}</strong>
+            </li>
+            <li>
+              <span>À payer à la prise en charge</span> <strong>{confirmed.total} €</strong>
+            </li>
+          </ul>
+          <p className="muted">Une confirmation sera envoyée à {confirmed.email}. Pensez à votre permis et à votre carte bancaire.</p>
+          <div className="actions">
+            <Link className="btn btn-secondary" to="/vehicules" onClick={() => setConfirmed(null)}>
+              Faire une autre réservation
+            </Link>
+            <Link className="btn btn-link" to="/faq">
+              Préparer la remise des clés
+            </Link>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  // ---------- Page vide utile : aucun véhicule choisi ----------
+  if (!car) {
+    return (
+      <main className="page-simple narrow">
+        <h1>Réservation</h1>
+        <div className="empty-state">
+          <h2>Vous n’avez pas encore choisi de véhicule</h2>
+          <p className="muted">Choisissez une voiture, puis cliquez sur « Réserver ce véhicule » : vous reviendrez ici pour finaliser.</p>
+          <div className="actions">
+            <Link className="btn btn-primary" to="/vehicules">
+              Choisir un véhicule
+            </Link>
+          </div>
+        </div>
+      </main>
+    )
+  }
+
+  const steps = [
+    { label: 'Véhicule', done: searchValid },
+    { label: 'Coordonnées', done: !form.errors.lastName && !form.errors.firstName && !form.errors.email && !form.errors.phone },
+    { label: 'Paiement', done: !form.errors.payment && !form.errors.terms },
+    { label: 'Confirmation', done: false },
+  ]
+
+  const missing = [...(searchValid ? [] : ['Votre location']), ...form.missingLabels]
+  const canSubmit = searchValid && form.isValid
+
+  const onSubmit = (e) => {
+    e.preventDefault()
+    if (!searchValid) {
+      document.getElementById('resa-city')?.focus()
+      return
+    }
+    if (!form.isValid) {
+      form.revealErrors()
+      return
+    }
+    setConfirmed({
+      reference: `RX-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+      firstName: values.firstName,
+      email: values.email,
+      car: car.name,
+      city: search.city,
+      start: formatDateTime(search.startDate, search.startTime),
+      end: formatDateTime(search.endDate, search.endTime),
+      total,
+    })
+    form.reset()
+    update({ vehicleId: '' })
+    window.scrollTo(0, 0)
+  }
+
+  const clear = () => {
+    setUndo(values)
+    form.reset()
+  }
+
+  return (
+    <main className="page-simple">
+      <h1>Finaliser la réservation</h1>
+      <Progress steps={steps} />
+
+      <div className="checkout">
+        <form onSubmit={onSubmit} noValidate className="panel">
+          <p className="muted">
+            Champs obligatoires, sauf mention « facultatif ».{' '}
+            <span className="saved-note">✓ Vos réponses sont gardées sur cet appareil.</span>
+          </p>
+
+          {!searchValid && (
+            <fieldset>
+              <legend>Votre location</legend>
+              <SearchForm variant="compact" idPrefix="resa-" submitLabel="Valider" />
+            </fieldset>
+          )}
+
+          <fieldset>
+            <legend>Coordonnées</legend>
+            <div className="booking-grid">
+              <Field {...FIELDS.lastName} error={form.errorFor('lastName')}>
+                <input autoComplete="family-name" {...form.field('lastName')} />
+              </Field>
+              <Field {...FIELDS.firstName} error={form.errorFor('firstName')}>
+                <input autoComplete="given-name" {...form.field('firstName')} />
+              </Field>
+              <Field {...FIELDS.email} error={form.errorFor('email')}>
+                <input type="email" inputMode="email" autoComplete="email" {...form.field('email')} />
+              </Field>
+              <Field {...FIELDS.phone} optional error={form.errorFor('phone')}>
+                <input type="tel" inputMode="tel" autoComplete="tel" {...form.field('phone')} />
+              </Field>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Paiement</legend>
+            <div className="pay-options" role="radiogroup" aria-label="Mode de paiement">
+              <label className={`pay-option ${values.payment === 'agency' ? 'selected' : ''}`}>
+                <input type="radio" id="pay-agency" name="payment" value="agency" checked={values.payment === 'agency'} onChange={() => form.setValue('payment', 'agency')} />
+                <span>
+                  <strong>Payer à la prise en charge</strong>
+                  <small>Par carte bancaire, en agence, quand vous récupérez le véhicule.</small>
+                </span>
+              </label>
+              <label className="pay-option disabled" aria-disabled="true">
+                <input type="radio" name="payment" value="online" disabled aria-describedby="pay-online-reason" />
+                <span>
+                  <strong>Payer en ligne</strong>
+                  <small id="pay-online-reason">Indisponible pour le moment : le paiement en ligne sécurisé arrive bientôt.</small>
+                </span>
+              </label>
+            </div>
+
+            <div className={`checkbox ${form.errorFor('terms') ? 'has-error' : ''}`}>
+              <input
+                type="checkbox"
+                id="terms"
+                checked={values.terms}
+                aria-invalid={form.errorFor('terms') ? true : undefined}
+                aria-describedby={form.errorFor('terms') ? 'terms-error' : undefined}
+                onChange={(e) => {
+                  form.setValue('terms', e.target.checked)
+                  form.touch('terms')
+                }}
+              />
+              <label htmlFor="terms">J’accepte les conditions générales de location.</label>
+            </div>
+            {form.errorFor('terms') && (
+              <p className="field-error" id="terms-error" role="alert">
+                ⚠ {form.errorFor('terms')}
+              </p>
+            )}
+          </fieldset>
+
+          <SubmitButton id="resa-submit" isValid={canSubmit} missing={missing}>
+            Confirmer la réservation
+          </SubmitButton>
+
+          {hasDraft && (
+            <DangerZone>
+              <button type="button" className="btn btn-danger-link" onClick={clear}>
+                Effacer mes informations
+              </button>
+            </DangerZone>
+          )}
+        </form>
+
+        <aside className="panel recap" aria-labelledby="recap-title">
+          <img src={car.image} alt="" />
+          <h2 id="recap-title">{car.name}</h2>
+          {searchValid ? (
+            <ul className="recap-list">
+              <li>
+                <span>Lieu</span> <strong>{search.city}</strong>
+              </li>
+              <li>
+                <span>Départ</span> <strong>{formatDateTime(search.startDate, search.startTime)}</strong>
+              </li>
+              <li>
+                <span>Retour</span> <strong>{formatDateTime(search.endDate, search.endTime)}</strong>
+              </li>
+              <li>
+                <span>
+                  {days} jour{days > 1 ? 's' : ''} × {car.price} €
+                </span>{' '}
+                <strong>{total} €</strong>
+              </li>
+              <li className="recap-total">
+                <span>Total à payer</span> <strong>{total} €</strong>
+              </li>
+            </ul>
+          ) : (
+            <p className="muted">Complétez « Votre location » pour voir le total.</p>
+          )}
+          <Link className="btn btn-link" to={`/vehicules/${car.id}`}>
+            Modifier le véhicule ou les dates
+          </Link>
+        </aside>
+      </div>
+
+      <UndoToast
+        message={undo ? 'Vos informations ont été effacées.' : ''}
+        onUndo={() => {
+          form.setValues(undo)
+          setUndo(null)
+        }}
+        onClose={() => setUndo(null)}
+      />
+    </main>
+  )
+}

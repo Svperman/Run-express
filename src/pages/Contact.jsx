@@ -1,0 +1,160 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import PageHero from '../components/PageHero.jsx'
+import { DangerZone, Field, SubmitButton, UndoToast } from '../components/Form.jsx'
+import { CONTACT } from '../data.js'
+import { useForm } from '../hooks.js'
+import { usePageTitle } from '../utils.js'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const MIN_MESSAGE = 10
+
+const FIELDS = {
+  name: { id: 'contact-name', label: 'Nom et prénom' },
+  email: { id: 'contact-email', label: 'E-mail', hint: 'Nous vous répondons à cette adresse.' },
+  subject: { id: 'contact-subject', label: 'Sujet' },
+  message: { id: 'contact-message', label: 'Message', hint: 'Pour une réservation, indiquez le véhicule et les dates.' },
+}
+
+const EMPTY = { name: '', email: '', subject: '', message: '' }
+
+export default function Contact() {
+  usePageTitle('Contact')
+  const [sent, setSent] = useState(null)
+  const [undo, setUndo] = useState(null)
+
+  const form = useForm({
+    storageKey: 'runexpress:contact-draft',
+    initial: EMPTY,
+    fields: FIELDS,
+    validate: (v) => {
+      const e = {}
+      if (!v.name.trim()) e.name = 'Indiquez votre nom pour que nous sachions à qui répondre.'
+      if (!v.email.trim()) e.email = 'Indiquez votre adresse e-mail : c’est là que nous vous répondrons.'
+      else if (!EMAIL_RE.test(v.email.trim()))
+        e.email = 'Cette adresse semble incomplète : vérifiez le « @ » et la fin (exemple : nom@exemple.com).'
+      if (!v.subject) e.subject = 'Choisissez le sujet le plus proche de votre demande, ou « Autre ».'
+      const len = v.message.trim().length
+      if (!len) e.message = 'Écrivez votre message.'
+      else if (len < MIN_MESSAGE)
+        e.message = `Votre message est un peu court : précisez votre demande (encore ${MIN_MESSAGE - len} caractère${MIN_MESSAGE - len > 1 ? 's' : ''} minimum).`
+      return e
+    },
+  })
+  const hasDraft = Object.values(form.values).some((v) => String(v).trim())
+
+  const onSubmit = (e) => {
+    e.preventDefault()
+    if (!form.isValid) {
+      form.revealErrors()
+      return
+    }
+    // À brancher sur un service d'envoi d'e-mail ou une API : pour l'instant, confirmation à l'écran.
+    setSent({ name: form.values.name, email: form.values.email })
+    form.reset()
+  }
+
+  const clear = () => {
+    setUndo(form.values)
+    form.reset()
+  }
+
+  return (
+    <>
+      <PageHero title="Contactez-nous" subtitle="Une question, une demande particulière ? Écrivez-nous." />
+      <main className="page">
+        <div className="contact-grid">
+          <section className="panel">
+            {sent ? (
+              <div className="confirmation" role="status">
+                <h2>✓ Message envoyé</h2>
+                <p>
+                  Merci {sent.name} ! Nous avons bien reçu votre message et vous répondrons à {sent.email}.
+                </p>
+                <div className="actions">
+                  <button type="button" className="btn btn-secondary" onClick={() => setSent(null)}>
+                    Écrire un autre message
+                  </button>
+                  <Link className="btn btn-link" to="/faq">
+                    Consulter la FAQ
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <>
+                <h2>Envoyer un message</h2>
+                <p className="muted">
+                  Tous les champs sont obligatoires.{' '}
+                  <span className="saved-note">✓ Votre message est gardé si vous quittez la page.</span>
+                </p>
+                <form onSubmit={onSubmit} noValidate>
+                  <div className="booking-grid">
+                    <Field {...FIELDS.name} error={form.errorFor('name')}>
+                      <input autoComplete="name" {...form.field('name')} />
+                    </Field>
+                    <Field {...FIELDS.email} error={form.errorFor('email')}>
+                      <input type="email" inputMode="email" autoComplete="email" {...form.field('email')} />
+                    </Field>
+                    <Field {...FIELDS.subject} className="full" error={form.errorFor('subject')}>
+                      <select {...form.field('subject')}>
+                        <option value="">Choisissez un sujet</option>
+                        <option>Question sur une réservation</option>
+                        <option>Modifier ou annuler une réservation</option>
+                        <option>Demande de devis</option>
+                        <option>Autre</option>
+                      </select>
+                    </Field>
+                    <Field {...FIELDS.message} className="full" error={form.errorFor('message')}>
+                      <textarea rows="6" {...form.field('message')} />
+                    </Field>
+                  </div>
+                  <SubmitButton id="contact-submit" isValid={form.isValid} missing={form.missingLabels}>
+                    Envoyer le message
+                  </SubmitButton>
+                  {hasDraft && (
+                    <DangerZone>
+                      <button type="button" className="btn btn-danger-link" onClick={clear}>
+                        Effacer le message
+                      </button>
+                    </DangerZone>
+                  )}
+                </form>
+              </>
+            )}
+          </section>
+
+          <aside className="panel contact-info">
+            <h2>Nos coordonnées</h2>
+            <dl>
+              <dt>Téléphone</dt>
+              <dd>{CONTACT.phone}</dd>
+              <dt>E-mail</dt>
+              <dd>{CONTACT.email}</dd>
+              <dt>Adresse</dt>
+              <dd>{CONTACT.address}</dd>
+            </dl>
+            <h3>Horaires</h3>
+            <table className="hours">
+              <tbody>
+                {CONTACT.hours.map(([day, time]) => (
+                  <tr key={day}>
+                    <th scope="row">{day}</th>
+                    <td>{time}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </aside>
+        </div>
+      </main>
+      <UndoToast
+        message={undo ? 'Votre message a été effacé.' : ''}
+        onUndo={() => {
+          form.setValues(undo)
+          setUndo(null)
+        }}
+        onClose={() => setUndo(null)}
+      />
+    </>
+  )
+}

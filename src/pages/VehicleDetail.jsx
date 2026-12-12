@@ -1,0 +1,141 @@
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { CARS, CATEGORY_LABELS, GEARBOX_LABELS, INCLUDED } from '../data.js'
+import { usePageTitle } from '../utils.js'
+import { SearchForm, SearchSummary, useSearch } from '../search.jsx'
+import NotFound from './NotFound.jsx'
+
+export default function VehicleDetail() {
+  const { id } = useParams()
+  const car = CARS.find((c) => c.id === id)
+  usePageTitle(car?.name ?? 'Véhicule introuvable')
+  const navigate = useNavigate()
+  const { isValid, days, update, errors } = useSearch()
+  const [editing, setEditing] = useState(false)
+  const [tried, setTried] = useState(false)
+
+  if (!car) return <NotFound />
+
+  const others = CARS.filter((c) => c.id !== car.id)
+  const showForm = editing || !isValid
+
+  const reserve = () => {
+    if (!isValid) {
+      setTried(true)
+      const first = ['city', 'startDate', 'startTime', 'endDate', 'endTime'].find((n) => errors[n])
+      const ids = { city: 'detail-city', startDate: 'detail-start-date', startTime: 'detail-start-time', endDate: 'detail-end-date', endTime: 'detail-end-time' }
+      document.getElementById(ids[first])?.focus()
+      return
+    }
+    update({ vehicleId: car.id })
+    navigate('/reservation')
+  }
+
+  return (
+    <div className="split">
+      {/* ---------- Gauche : le véhicule en grand ---------- */}
+      <div className="split-media">
+        <img src={car.imageLarge} alt={car.name} />
+        <Link to="/vehicules" className="split-back">
+          ← Tous les véhicules
+        </Link>
+      </div>
+
+      {/* ---------- Droite : infos et réservation ---------- */}
+      <div className="split-content">
+        <p className="eyebrow dark">
+          {CATEGORY_LABELS[car.category]} · {GEARBOX_LABELS[car.gearbox]}
+        </p>
+        <h1>{car.name}</h1>
+        <p className="split-price">
+          <strong>{car.price} €</strong> / jour
+        </p>
+        <p className="split-desc">{car.description}</p>
+
+        <dl className="specs">
+          {car.specs.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h2 className="h-small">Inclus dans la location</h2>
+        <ul className="included">
+          {INCLUDED.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+
+        <section className="rental-box" aria-labelledby="rental-title">
+          <h2 id="rental-title" className="h-small">
+            Votre location
+          </h2>
+          {showForm ? (
+            <>
+              <SearchForm
+                variant="compact"
+                idPrefix="detail-"
+                submitLabel={editing ? 'Valider' : 'Calculer le prix'}
+                onSearch={() => setEditing(false)}
+              />
+              {tried && !isValid && <p className="field-error">⚠ Complétez votre recherche ci-dessus pour réserver ce véhicule.</p>}
+            </>
+          ) : (
+            <div className="rental-summary">
+              <SearchSummary />
+              <button type="button" className="btn btn-link" onClick={() => setEditing(true)}>
+                Modifier
+              </button>
+            </div>
+          )}
+
+          {isValid && (
+            <p className="rental-total">
+              <span>
+                {days} jour{days > 1 ? 's' : ''} × {car.price} €
+              </span>
+              <strong>{car.price * days} €</strong>
+            </p>
+          )}
+
+          <div className="submit-row">
+            <button
+              type="button"
+              className="btn btn-primary btn-block"
+              aria-disabled={!isValid}
+              aria-describedby={!isValid ? 'reserve-reason' : undefined}
+              onClick={reserve}
+            >
+              Réserver ce véhicule
+            </button>
+            {!isValid && (
+              <p className="disabled-reason" id="reserve-reason">
+                Bouton inactif : indiquez le lieu, les dates et les heures pour voir le prix.
+              </p>
+            )}
+          </div>
+          <p className="muted small">Paiement à la prise en charge. Annulation possible depuis la page Contact.</p>
+        </section>
+
+        <nav className="other-cars" aria-label="Autres véhicules">
+          <h2 className="h-small">Autres véhicules</h2>
+          <ul>
+            {others.map((c) => (
+              <li key={c.id}>
+                <Link to={`/vehicules/${c.id}`}>
+                  <img src={c.image} alt="" loading="lazy" />
+                  <span>
+                    <strong>{c.name}</strong>
+                    <small>{c.price} € / jour</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,114 @@
+import { Link } from 'react-router-dom'
+import { CARS, CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
+import { usePersistentState } from '../hooks.js'
+import { usePageTitle } from '../utils.js'
+import { Field } from '../components/Form.jsx'
+import { SearchForm, useSearch } from '../search.jsx'
+
+const ALL = { category: 'all', gearbox: 'all' }
+
+export default function Vehicles() {
+  usePageTitle('Nos véhicules')
+  const { search, isValid, days } = useSearch()
+  const [filters, setFilters] = usePersistentState('runexpress:filters', ALL)
+  const filtersActive = filters.category !== 'all' || filters.gearbox !== 'all'
+  const cars = CARS.filter(
+    (c) =>
+      (filters.category === 'all' || c.category === filters.category) &&
+      (filters.gearbox === 'all' || c.gearbox === filters.gearbox)
+  )
+
+  return (
+    <main className="page-simple">
+      <h1>Nos véhicules</h1>
+
+      <section className="panel" aria-label="Votre recherche">
+        <SearchForm variant="compact" submitLabel="Mettre à jour" idPrefix="list-" />
+      </section>
+
+      <div className="list-toolbar">
+        <p className="muted" aria-live="polite">
+          {cars.length} véhicule{cars.length > 1 ? 's' : ''}
+          {isValid ? ` · prix pour ${days} jour${days > 1 ? 's' : ''} à ${search.city}` : ''}
+        </p>
+        <div className="filters">
+          <Field id="filter-category" label="Catégorie">
+            <select id="filter-category" className={filters.category !== 'all' ? 'is-active' : ''} value={filters.category} onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}>
+              <option value="all">Toutes</option>
+              <option value="citadine">Citadine</option>
+              <option value="suv">SUV</option>
+              <option value="premium">Premium</option>
+            </select>
+          </Field>
+          <Field id="filter-gearbox" label="Boîte de vitesses">
+            <select id="filter-gearbox" className={filters.gearbox !== 'all' ? 'is-active' : ''} value={filters.gearbox} onChange={(e) => setFilters((f) => ({ ...f, gearbox: e.target.value }))}>
+              <option value="all">Toutes</option>
+              <option value="manual">Manuelle</option>
+              <option value="automatic">Automatique</option>
+            </select>
+          </Field>
+          {filtersActive && (
+            <button type="button" className="btn btn-link" onClick={() => setFilters(ALL)}>
+              Retirer les filtres
+            </button>
+          )}
+        </div>
+      </div>
+
+      {cars.length ? (
+        <ul className="vehicle-list">
+          {cars.map((car) => {
+            const selected = car.id === search.vehicleId
+            return (
+              <li key={car.id} className={`vehicle-row ${selected ? 'selected' : ''}`}>
+                <img src={car.image} alt={car.name} loading="lazy" />
+                <div className="vehicle-row-info">
+                  <h2>
+                    {car.name}
+                    {selected && <span className="selected-pill">✓ Votre choix</span>}
+                  </h2>
+                  <p className="muted">
+                    {CATEGORY_LABELS[car.category]} · {GEARBOX_LABELS[car.gearbox]}
+                  </p>
+                  <div className="tags">
+                    {car.tags.map((t) => (
+                      <span className="tag" key={t}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="vehicle-row-price">
+                  <p>
+                    <strong>{car.price} €</strong> / jour
+                  </p>
+                  {isValid && (
+                    <p className="muted">
+                      {car.price * days} € pour {days} jour{days > 1 ? 's' : ''}
+                    </p>
+                  )}
+                  <Link className={`btn ${selected ? 'btn-secondary' : 'btn-primary'}`} to={`/vehicules/${car.id}`}>
+                    {selected ? 'Revoir ce véhicule' : 'Voir le véhicule'}
+                  </Link>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <div className="empty-state">
+          <h2>Aucun véhicule ne correspond à ces filtres</h2>
+          <p className="muted">Retirez un filtre pour voir les autres modèles, ou demandez-nous un véhicule particulier.</p>
+          <div className="actions">
+            <button type="button" className="btn btn-primary" onClick={() => setFilters(ALL)}>
+              Voir tous les véhicules
+            </button>
+            <Link className="btn btn-secondary" to="/contact">
+              Demander un véhicule
+            </Link>
+          </div>
+        </div>
+      )}
+    </main>
+  )
+}
