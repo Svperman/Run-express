@@ -4,12 +4,13 @@ import PageHero from '../components/PageHero.jsx'
 import { Field } from '../components/Form.jsx'
 import { FAQ, SLIDES } from '../data.js'
 import { usePersistentState } from '../hooks.js'
-import { normalize, usePageTitle } from '../utils.js'
+import { normalize, usePageDescription, usePageTitle } from '../utils.js'
 
 const SUGGESTIONS = ['caution', 'annulation', 'aéroport', 'documents', 'carburant']
 
 export default function Faq() {
   usePageTitle('FAQ')
+  usePageDescription('Questions fréquentes sur la location de voiture Run Express : réservation, documents, caution, carburant, annulation.')
   const [query, setQuery] = usePersistentState('runexpress:faq-query', '')
   // Questions ouvertes gardées pendant la visite
   const [openItems, setOpenItems] = usePersistentState('runexpress:faq-open', [])

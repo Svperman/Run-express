@@ -4,7 +4,7 @@ import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
 import PriceDetails from '../components/PriceDetails.jsx'
 import { useFleet, useUnavailable } from '../fleet.jsx'
 import { CarSpecsGrid } from '../components/CarSpecs.jsx'
-import { usePageTitle } from '../utils.js'
+import { usePageDescription, usePageTitle } from '../utils.js'
 import { SearchForm, SearchSummary, useSearch } from '../search.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -14,6 +14,7 @@ export default function VehicleDetail() {
   const taken = useUnavailable()
   const car = cars.find((c) => c.id === id)
   usePageTitle(car?.name ?? 'Véhicule introuvable')
+  usePageDescription(car ? `Louez la ${car.name} à La Réunion dès ${car.price} € par jour TTC. ${car.description}` : undefined)
   const navigate = useNavigate()
   const { isValid, days, update, errors } = useSearch()
   const [editing, setEditing] = useState(false)

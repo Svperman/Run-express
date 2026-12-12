@@ -24,3 +24,21 @@ export function usePageTitle(title) {
     document.title = title ? `${title} | Run Express` : 'Run Express - Location de voiture'
   }, [title])
 }
+
+const DEFAULT_DESCRIPTION = 'Location de voiture à La Réunion : citadines, SUV et berlines, prix TTC clairs, remise des clés à l’aéroport ou en ville. Réservation en 3 minutes.'
+
+/** Description affichée par Google sous le titre de la page. */
+export function usePageDescription(text) {
+  useEffect(() => {
+    let tag = document.querySelector('meta[name="description"]')
+    if (!tag) {
+      tag = document.createElement('meta')
+      tag.name = 'description'
+      document.head.appendChild(tag)
+    }
+    tag.content = text || DEFAULT_DESCRIPTION
+    return () => {
+      tag.content = DEFAULT_DESCRIPTION
+    }
+  }, [text])
+}

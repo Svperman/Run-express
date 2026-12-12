@@ -659,3 +659,50 @@ footer mark.todo { background: #ffffff26; color: #ffe08a; }
 .taken-box p { margin: 0 0 10px; }
 .admin-notice { margin-bottom: 18px; border-left: 4px solid var(--c10); }
 .admin-notice p { margin: 6px 0 0; max-width: 75ch; }
+
+/* ---------- Bouton WhatsApp flottant ---------- */
+.whatsapp-btn { position: fixed; z-index: 40; right: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 18px 0 14px; border-radius: 999px; background: #1f7a4d; color: white; font-weight: 800; text-decoration: none; box-shadow: 0 10px 26px #0b3d2440; transition: transform .15s, background .15s; }
+.whatsapp-btn:hover { background: #18663f; transform: translateY(-2px); }
+.whatsapp-btn:focus-visible { outline: 3px solid var(--c10); outline-offset: 3px; }
+@media (max-width: 700px) { .whatsapp-btn { right: 14px; bottom: 14px; width: 54px; padding: 0; justify-content: center; } .whatsapp-btn span { display: none; } .whatsapp-btn.is-raised { bottom: 84px; } }
+@media (prefers-reduced-motion: reduce) { .whatsapp-btn { transition: none; } .whatsapp-btn:hover { transform: none; } }
+
+/* ---------- Avis Google ---------- */
+.reviews { margin-top: 72px; }
+.reviews-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+.reviews-head h2 { margin: 0; font-size: clamp(1.7rem, 3.5vw, 2.4rem); letter-spacing: -.035em; }
+.reviews-score { display: inline-flex; align-items: center; gap: 14px; padding: 12px 18px; border: 1px solid var(--line); border-radius: 16px; background: white; color: var(--ink); text-decoration: none; }
+.reviews-score strong { font-size: 2.2rem; letter-spacing: -.04em; }
+.reviews-score > span { display: grid; gap: 2px; color: var(--ink-3); font-size: .88rem; }
+.stars { display: inline-flex; gap: 2px; color: #c9d2e3; }
+.stars .on { color: #e8a400; fill: #e8a400; }
+.review-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.review-card { display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--line); background: white; }
+.review-card blockquote { flex: 1; margin: 0; color: var(--ink-2); line-height: 1.6; }
+.review-rating, .review-author { margin: 0; }
+.review-author { color: var(--ink); font-weight: 700; font-size: .92rem; } .review-author span { color: var(--ink-3); font-weight: 500; }
+.review-author a { color: inherit; }
+.reviews-source { margin: 14px 0 0; color: var(--ink-3); font-size: .85rem; }
+.reviews-source a { color: var(--c30-2); }
+@media (max-width: 900px) { .review-list { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { body:has(.whatsapp-btn) .hero-bar { right: 80px; } }
+
+/* ---------- Pages par lieu ---------- */
+.location-hero .eyebrow { display: inline-flex; align-items: center; gap: 6px; }
+.location h2 { margin: 0 0 14px; font-size: 1.5rem; letter-spacing: -.03em; }
+.location-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.location-points li { display: flex; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: white; line-height: 1.5; }
+.location-points svg { flex: none; color: #18794e; margin-top: 2px; }
+.location-cars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.location-cars > li { overflow: hidden; border: 1px solid var(--line); background: white; }
+.location-cars img { display: block; width: 100%; height: 160px; object-fit: cover; background: var(--c30-soft); }
+.location-cars > li > div { padding: 16px 18px 18px; }
+.location-cars h3 { margin: 0 0 4px; font-size: 1.1rem; } .location-cars h3 a { color: var(--ink); }
+.location-others ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.location-others ul a { display: inline-block; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--ink); font-weight: 600; text-decoration: none; }
+.location-others ul a:hover { border-color: var(--c30-2); color: var(--c30); }
+.footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
+@media (max-width: 900px) { .location-points, .location-cars { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } .footer-grid > div:first-child { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
+.location-others a { margin-left: 0; } .location-others p a { color: var(--c30-2); font-size: inherit; }

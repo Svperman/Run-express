@@ -5,7 +5,7 @@ import { DangerZone, Field, SubmitButton, UndoToast } from '../components/Form.j
 import { CONTACT } from '../data.js'
 import { useForm } from '../hooks.js'
 import { api } from '../api.js'
-import { usePageTitle } from '../utils.js'
+import { usePageDescription, usePageTitle } from '../utils.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const MIN_MESSAGE = 10
@@ -21,6 +21,7 @@ const EMPTY = { name: '', email: '', subject: '', message: '' }
 
 export default function Contact() {
   usePageTitle('Contact')
+  usePageDescription('Contactez Run Express pour une question, un devis ou une modification de réservation de voiture à La Réunion.')
   const [sent, setSent] = useState(null)
   const [undo, setUndo] = useState(null)
   const [sending, setSending] = useState(false)

@@ -3,7 +3,7 @@ import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
 import { useFleet, useUnavailable } from '../fleet.jsx'
 import { CarSpecsInline } from '../components/CarSpecs.jsx'
 import { usePersistentState } from '../hooks.js'
-import { usePageTitle } from '../utils.js'
+import { usePageDescription, usePageTitle } from '../utils.js'
 import { Field } from '../components/Form.jsx'
 import { SearchForm, useSearch } from '../search.jsx'
 
@@ -11,6 +11,7 @@ const ALL = { category: 'all', gearbox: 'all' }
 
 export default function Vehicles() {
   usePageTitle('Nos véhicules')
+  usePageDescription('Nos voitures de location à La Réunion : citadine, SUV, berline premium. Prix TTC par jour, total calculé selon vos dates.')
   const { search, isValid, days } = useSearch()
   const [filters, setFilters] = usePersistentState('runexpress:filters', ALL)
   const filtersActive = filters.category !== 'all' || filters.gearbox !== 'all'

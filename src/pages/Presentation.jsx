@@ -3,7 +3,7 @@ import { Car, Clock, Euro, MousePointerClick, Plane, ShieldCheck } from 'lucide-
 import PageHero from '../components/PageHero.jsx'
 import { SLIDES } from '../data.js'
 import { useFleet } from '../fleet.jsx'
-import { usePageTitle } from '../utils.js'
+import { usePageDescription, usePageTitle } from '../utils.js'
 
 const VALUES = [
   {
@@ -25,6 +25,7 @@ const VALUES = [
 
 export default function Presentation() {
   usePageTitle('Présentation')
+  usePageDescription('Run Express, location de voitures à La Réunion : notre mission, nos engagements et notre flotte.')
   const { available: CARS } = useFleet()
   const minPrice = CARS.length ? Math.min(...CARS.map((c) => c.price)) : 0
   const categories = new Set(CARS.map((c) => c.category)).size

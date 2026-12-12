@@ -293,6 +293,13 @@ export function Confidentialite() {
               <td>1 an après la réception, puis suppression</td>
             </tr>
             <tr>
+              <td>Statistiques de visite</td>
+              <td>Pages vues, site d’origine, pays, type d’appareil et de navigateur, sans cookie ni identifiant conservé</td>
+              <td>Savoir quelles pages sont utiles et améliorer le site</td>
+              <td>Intérêt légitime (mesure d’audience)</td>
+              <td>Statistiques agrégées ; aucun suivi d’un jour à l’autre ni d’un site à l’autre</td>
+            </tr>
+            <tr>
               <td>Sécurité du site</td>
               <td>Adresse IP (de façon temporaire)</td>
               <td>Limiter les envois abusifs et les tentatives de connexion à l’administration</td>
@@ -314,6 +321,12 @@ export function Confidentialite() {
         informations ». Rien n’est transmis tant que vous n’avez pas envoyé le formulaire.
       </p>
 
+      <h2>WhatsApp</h2>
+      <p>
+        Le bouton WhatsApp ouvre l’application WhatsApp (Meta) seulement si vous cliquez dessus. Les échanges sont alors
+        soumis à la politique de confidentialité de WhatsApp.
+      </p>
+
       <h2>Sous-traitants</h2>
       <ul>
         <li>
@@ -321,6 +334,13 @@ export function Confidentialite() {
         </li>
         <li>
           <strong>Upstash, Inc.</strong> : base de données où sont enregistrées les réservations et les messages.
+        </li>
+        <li>
+          <strong>Resend</strong> (États-Unis) : envoi des e-mails liés à votre réservation (confirmation, annulation).
+        </li>
+        <li>
+          <strong>Google</strong> : les avis clients affichés sont récupérés par notre serveur auprès de Google ; votre
+          navigateur ne contacte Google que si vous cliquez sur un lien vers Google Maps.
         </li>
         <li>
           <strong>Wikimedia Foundation</strong> (États-Unis) : certaines photos du site sont chargées depuis Wikimedia
@@ -349,7 +369,7 @@ export function Confidentialite() {
 /* ---------------- Cookies ---------------- */
 export function Cookies() {
   return (
-    <LegalLayout title="Cookies et stockage" intro="Ce site n’utilise aucun cookie publicitaire ni de mesure d’audience.">
+    <LegalLayout title="Cookies et stockage" intro="Ce site n’utilise aucun cookie publicitaire ni traceur tiers.">
       <p className="legal-lead">
         Nous n’utilisons que des éléments strictement nécessaires au fonctionnement du site. Ils sont dispensés de
         consentement : c’est pourquoi aucun bandeau cookies ne s’affiche.
@@ -378,6 +398,13 @@ export function Cookies() {
               <td>Stockage de session</td>
               <td>Garder la recherche, la position dans la page et la confirmation</td>
               <td>Jusqu’à la fermeture de l’onglet</td>
+              <td>Non requis</td>
+            </tr>
+            <tr>
+              <td>Vercel Web Analytics</td>
+              <td>Script de mesure d’audience servi par le site lui-même</td>
+              <td>Compter les pages vues, sans cookie ni identifiant conservé (un code temporaire, renouvelé chaque jour, évite de compter deux fois une même visite)</td>
+              <td>24 heures au maximum</td>
               <td>Non requis</td>
             </tr>
             <tr>

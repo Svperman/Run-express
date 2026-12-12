@@ -4,6 +4,7 @@ import { useFleet } from '../fleet.jsx'
 import { usePageTitle } from '../utils.js'
 import { SearchForm, useSearch } from '../search.jsx'
 import { CarSpecsInline } from '../components/CarSpecs.jsx'
+import GoogleReviews from '../components/GoogleReviews.jsx'
 
 export default function Home() {
   usePageTitle()
@@ -129,6 +130,7 @@ export default function Home() {
             </Link>
           </div>
         </section>
+        <GoogleReviews />
       </main>
     </>
   )

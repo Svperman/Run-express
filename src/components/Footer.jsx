@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CONTACT, LEGAL_NAV, SITEMAP } from '../data.js'
+import { CONTACT, LEGAL_NAV, LOCATIONS, SITEMAP } from '../data.js'
 import { V } from '../pages/Legal.jsx'
 import Logo from './Logo.jsx'
 
@@ -19,6 +19,16 @@ export default function Footer() {
             {SITEMAP.map((item) => (
               <li key={item.to}>
                 <Link to={item.to}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Nos lieux de location">
+          <h3>Nos lieux</h3>
+          <ul>
+            {LOCATIONS.map((l) => (
+              <li key={l.slug}>
+                <Link to={`/location-voiture/${l.slug}`}>{l.short}</Link>
               </li>
             ))}
           </ul>

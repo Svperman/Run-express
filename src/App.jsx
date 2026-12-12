@@ -13,6 +13,9 @@ import Reservation from './pages/Reservation.jsx'
 import { SearchProvider } from './search.jsx'
 import { FleetProvider } from './fleet.jsx'
 import Admin from './pages/Admin.jsx'
+import WhatsAppButton from './components/WhatsAppButton.jsx'
+import LocationPage from './pages/LocationPage.jsx'
+import { Analytics } from '@vercel/analytics/react'
 import { Accessibilite, ConditionsGenerales, Confidentialite, Cookies, MentionsLegales } from './pages/Legal.jsx'
 
 // Garde la position : retour arrière / rechargement = même endroit qu'avant ;
@@ -65,6 +68,7 @@ export default function App() {
         <Route path="/presentation" element={<Presentation />} />
         <Route path="/faq" element={<Faq />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/location-voiture/:slug" element={<LocationPage />} />
         <Route path="/mentions-legales" element={<MentionsLegales />} />
         <Route path="/conditions-generales" element={<ConditionsGenerales />} />
         <Route path="/confidentialite" element={<Confidentialite />} />
@@ -73,6 +77,9 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
+      <WhatsAppButton />
+      {/* Statistiques de visite sans cookie (Vercel Web Analytics), jamais sur l'administration. */}
+      <Analytics />
     </SearchProvider>
     </FleetProvider>
   )

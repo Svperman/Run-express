@@ -109,6 +109,9 @@ export const CONTACT = {
   phone: 'À compléter : téléphone (ex. 0692 12 34 56)',
   email: 'À compléter : e-mail (ex. contact@runexpress.re)',
   address: 'À compléter : adresse de l’agence',
+  // Numéro WhatsApp au format international, chiffres seulement (ex. 262692123456 pour 0692 12 34 56).
+  // Tant qu'il est vide, le bouton WhatsApp ne s'affiche pas.
+  whatsapp: '',
   hours: [
     ['Lundi – Vendredi', '8 h – 18 h'],
     ['Samedi', '8 h – 12 h'],
@@ -228,4 +231,64 @@ export const LEGAL_NAV = [
   { to: '/confidentialite', label: 'Confidentialité' },
   { to: '/cookies', label: 'Cookies' },
   { to: '/accessibilite', label: 'Accessibilité' },
+]
+
+/* =========================================================
+   Pages par lieu (/location-voiture/…) : textes pour Google et les visiteurs.
+   ========================================================= */
+export const LOCATIONS = [
+  {
+    slug: 'aeroport-roland-garros',
+    city: 'Aéroport Roland-Garros',
+    title: 'Location de voiture à l’aéroport Roland-Garros',
+    short: 'Aéroport Roland-Garros',
+    description: 'Louez une voiture à l’aéroport Roland-Garros (Sainte-Marie) : remise des clés à votre arrivée, prix clairs, réservation en 3 minutes.',
+    intro: 'Vous atterrissez à Roland-Garros, à Sainte-Marie, au nord de l’île ? Réservez votre voiture avant de partir : elle vous attend à votre arrivée, et vous prenez la route dès la sortie de l’aéroport.',
+    points: ['Remise des clés à l’arrivée de votre vol', 'Saint-Denis à environ 15 minutes, l’Ouest et ses plages par la route du Littoral', 'Restitution à l’aéroport avant votre vol retour'],
+  },
+  {
+    slug: 'aeroport-pierrefonds',
+    city: 'Aéroport de Pierrefonds',
+    title: 'Location de voiture à l’aéroport de Pierrefonds',
+    short: 'Aéroport de Pierrefonds',
+    description: 'Location de voiture à l’aéroport de Pierrefonds (Saint-Pierre) : idéal pour découvrir le Sud sauvage et le Piton de la Fournaise.',
+    intro: 'L’aéroport de Pierrefonds, à Saint-Pierre, est la porte d’entrée du Sud. Récupérez votre voiture sur place et partez vers le Piton de la Fournaise, Grand Anse ou le Sud sauvage.',
+    points: ['Remise des clés à votre arrivée', 'Saint-Pierre et son front de mer à quelques minutes', 'Point de départ idéal pour la route du Volcan'],
+  },
+  {
+    slug: 'saint-denis',
+    city: 'Saint-Denis',
+    title: 'Location de voiture à Saint-Denis',
+    short: 'Saint-Denis',
+    description: 'Location de voiture à Saint-Denis, chef-lieu de La Réunion : citadines, SUV et berlines, prix TTC affichés, réservation en ligne.',
+    intro: 'Pour un séjour professionnel ou pour partir explorer l’île depuis le chef-lieu, louez une voiture à Saint-Denis. Une citadine suffit pour la ville, un SUV vous ouvre les routes des Hauts.',
+    points: ['Proche de l’aéroport Roland-Garros', 'Accès rapide vers l’Est et le cirque de Salazie', 'Citadines faciles à garer en centre-ville'],
+  },
+  {
+    slug: 'saint-pierre',
+    city: 'Saint-Pierre',
+    title: 'Location de voiture à Saint-Pierre',
+    short: 'Saint-Pierre',
+    description: 'Location de voiture à Saint-Pierre, dans le Sud de La Réunion : partez vers le Piton de la Fournaise, Cilaos et le Sud sauvage.',
+    intro: 'Capitale du Sud, Saint-Pierre est le point de départ idéal pour le Piton de la Fournaise par la Plaine des Cafres, la route de Cilaos et les paysages du Sud sauvage.',
+    points: ['Proche de l’aéroport de Pierrefonds', 'Route du Volcan et route de Cilaos à proximité', 'SUV conseillé pour les routes de montagne'],
+  },
+  {
+    slug: 'saint-gilles-les-bains',
+    city: 'Saint-Gilles-les-Bains',
+    title: 'Location de voiture à Saint-Gilles-les-Bains',
+    short: 'Saint-Gilles',
+    description: 'Location de voiture à Saint-Gilles-les-Bains : plages de l’Ouest, lagon de l’Ermitage, Maïdo. Livraison possible à votre hôtel.',
+    intro: 'Vous séjournez sur la côte Ouest ? Profitez des plages de Boucan Canot et de l’Ermitage, montez au point de vue du Maïdo au lever du soleil, et faites-vous livrer la voiture à votre hôtel.',
+    points: ['Option livraison à l’hôtel ou au domicile', 'Plages de l’Ouest et lagon de l’Ermitage', 'Maïdo et cirque de Mafate (point de vue) à proximité'],
+  },
+  {
+    slug: 'saint-paul',
+    city: 'Saint-Paul',
+    title: 'Location de voiture à Saint-Paul',
+    short: 'Saint-Paul',
+    description: 'Location de voiture à Saint-Paul, dans l’Ouest de La Réunion : marché forain, plages et routes des Hauts de l’Ouest.',
+    intro: 'Entre son marché forain en bord de mer et les plages de l’Ouest, Saint-Paul est une base pratique pour rayonner sur toute la côte et dans les Hauts.',
+    points: ['Côte Ouest et plages à proximité', 'Accès rapide à la route des Tamarins', 'Livraison possible à votre adresse'],
+  },
 ]
