@@ -16,9 +16,6 @@ export default function Home() {
     <>
       {/* ---------- Hero plein écran ---------- */}
       <section className="hero hero--full" aria-label="Rechercher une voiture de location">
-        {/* Case cachée : met le fondu en pause (obligatoire pour l'accessibilité) */}
-        <input className="hc-input" type="checkbox" id="hs-pause" aria-label="Mettre en pause le défilement des photos" />
-
         <div className="hero-slides" aria-hidden="true" style={{ '--n': HERO_SLIDES.length }}>
           {HERO_SLIDES.map((sl, i) => (
             <div key={sl.src} className="hero-slide" style={{ '--i': i }}>
@@ -50,12 +47,6 @@ export default function Home() {
             ))}
           </p>
           <div className="hero-actions">
-            <label htmlFor="hs-pause" className="carousel-button hc-pause" title="Mettre en pause">
-              <span aria-hidden="true">❚❚</span>
-            </label>
-            <label htmlFor="hs-pause" className="carousel-button hc-play" title="Reprendre">
-              <span aria-hidden="true">▶</span>
-            </label>
             <a className="scroll-cue" href="#pourquoi">
               Découvrir <span aria-hidden="true">↓</span>
             </a>
