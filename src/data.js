@@ -18,6 +18,20 @@ export const HERO_SLIDES = [
 export const commons = (file, width = 800) =>
   `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`
 
+// Chemin de stockage Wikimedia des photos par défaut (calculé une fois), pour viser le fichier directement
+// sans redirection : la photo peut alors être optimisée par Vercel.
+const WIKIMEDIA_PATH = {
+  'Renault_Clio_R.S._Line_(V)_–_f_17102021.jpg': 'a/a4',
+  '2021_Peugeot_3008_B_Hybrid4_1X7A5797.jpg': 'c/c8',
+  'BMW_3-Series_F30_China_2014-04-14.jpg': '9/9a',
+}
+const wikimediaThumb = (file, width) => {
+  const path = WIKIMEDIA_PATH[file]
+  if (!path) return commons(file, width)
+  const name = encodeURIComponent(file).replace(/%2C/g, ',').replace(/[()]/g, (c) => escape(c))
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${name}/${width}px-${name}`
+}
+
 // Caractéristiques : places, portes, valises, carburant, clim. La boîte est dans « gearbox ».
 // extras : [icône, libellé, valeur] — icônes possibles : gps, seat.
 export const DEFAULT_CARS = [
@@ -62,8 +76,8 @@ export const DEFAULT_CARS = [
 // Photo : adresse directe (imageUrl) ou nom de fichier Wikimedia Commons (file).
 export const withImage = (car) => ({
   ...car,
-  image: car.imageUrl || commons(car.file),
-  imageLarge: car.imageUrl || commons(car.file, 1600),
+  image: car.imageUrl || wikimediaThumb(car.file, 1280),
+  imageLarge: car.imageUrl || wikimediaThumb(car.file, 1920),
 })
 
 // Flotte par défaut, utilisée tant que l'administration n'a rien enregistré.

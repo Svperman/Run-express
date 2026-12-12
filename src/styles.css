@@ -739,3 +739,7 @@ main.page.about { width: min(760px, 90%); max-width: none; margin: 48px auto 72p
 .section-head a { color: var(--c30-2); font-weight: 600; }
 .hero--full h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); }
 .bento-fleet ul.spec-icons { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+
+/* ---------- Photos optimisées ---------- */
+.hero-slide-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.bg-photo { background-image: var(--bg-fallback, none); background-image: var(--bg-set, var(--bg-fallback, none)); }

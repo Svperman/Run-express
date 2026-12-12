@@ -1,3 +1,4 @@
+import { Photo } from '../img.jsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useFleet, useUnavailable } from '../fleet.jsx'
@@ -332,7 +333,7 @@ export default function Reservation() {
         </form>
 
         <aside className="panel recap" aria-labelledby="recap-title">
-          <img src={car.image} alt="" />
+          <Photo src={car.image} widths={[384, 640]} sizes="320px" />
           <h2 id="recap-title">{car.name}</h2>
           {searchValid ? (
             <ul className="recap-list">

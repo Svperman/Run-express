@@ -22,4 +22,27 @@ function localApi() {
   }
 }
 
-export default defineConfig({ plugins: [react(), localApi()] })
+// Sur Vercel, les photos passent par l'optimiseur d'images (voir src/img.jsx et vercel.json).
+const IMAGE_OPT = Boolean(process.env.VERCEL)
+
+// Précharge la première photo de l'accueil pour qu'elle s'affiche au plus vite.
+function preloadHero() {
+  return {
+    name: 'preload-hero',
+    async transformIndexHtml() {
+      const { HERO_SLIDES } = await import('./src/data.js')
+      const src = HERO_SLIDES[0].src
+      const widths = [384, 640, 828, 1200, 1920] // identique à WIDTHS dans src/img.jsx
+      const url = (w) => `/_vercel/image?url=${encodeURIComponent(src)}&w=${w}&q=70`
+      const attrs = IMAGE_OPT
+        ? { rel: 'preload', as: 'image', fetchpriority: 'high', imagesrcset: widths.map((w) => `${url(w)} ${w}w`).join(', '), imagesizes: '100vw' }
+        : { rel: 'preload', as: 'image', fetchpriority: 'high', href: src }
+      return [{ tag: 'link', attrs, injectTo: 'head' }]
+    },
+  }
+}
+
+export default defineConfig({
+  plugins: [react(), localApi(), preloadHero()],
+  define: { __IMAGE_OPT__: JSON.stringify(IMAGE_OPT) },
+})

@@ -1,3 +1,4 @@
+import { Photo } from '../img.jsx'
 import { Link } from 'react-router-dom'
 import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
 import { useFleet, useUnavailable } from '../fleet.jsx'
@@ -67,7 +68,7 @@ export default function Vehicles() {
             const isTaken = taken.has(car.id)
             return (
               <li key={car.id} className={`vehicle-row ${selected ? 'selected' : ''} ${isTaken ? 'is-taken' : ''}`}>
-                <img src={car.image} alt={car.name} loading="lazy" />
+                <Photo src={car.image} alt={car.name} widths={[384, 640, 828]} sizes="(max-width: 700px) 90vw, 280px" loading="lazy" />
                 <div className="vehicle-row-info">
                   <h2>
                     {car.name}

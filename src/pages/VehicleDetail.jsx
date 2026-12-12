@@ -1,3 +1,4 @@
+import { Photo } from '../img.jsx'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
@@ -41,7 +42,7 @@ export default function VehicleDetail() {
     <div className="split">
       {/* ---------- Gauche : le véhicule en grand ---------- */}
       <div className="split-media">
-        <img src={car.imageLarge} alt={car.name} />
+        <Photo src={car.imageLarge} alt={car.name} sizes="(max-width: 900px) 100vw, 55vw" fetchPriority="high" />
         <Link to="/vehicules" className="split-back">
           Tous les véhicules
         </Link>
@@ -147,7 +148,7 @@ export default function VehicleDetail() {
             {others.map((c) => (
               <li key={c.id}>
                 <Link to={`/vehicules/${c.id}`}>
-                  <img src={c.image} alt="" loading="lazy" />
+                  <Photo src={c.image} widths={[384]} sizes="76px" loading="lazy" />
                   <span>
                     <strong>{c.name}</strong>
                     <small>{c.price} € / jour</small>

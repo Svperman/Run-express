@@ -1,3 +1,4 @@
+import { Photo, bgStyle } from '../img.jsx'
 import { useEffect } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Check } from 'lucide-react'
@@ -27,7 +28,7 @@ export default function LocationPage() {
 
   return (
     <>
-      <section className="page-hero location-hero" style={{ backgroundImage: `url("${SLIDES[0]}")` }}>
+      <section className="page-hero location-hero bg-photo" style={bgStyle(SLIDES[0], 1200)}>
         <div className="page-hero-inner">
           <h1>{loc.title}</h1>
           <p>{loc.intro}</p>
@@ -58,7 +59,7 @@ export default function LocationPage() {
           <ul className="location-cars">
             {available.map((car) => (
               <li key={car.id} className="squircle">
-                <img src={car.image} alt="" loading="lazy" />
+                <Photo src={car.image} widths={[384, 640, 828]} sizes="(max-width: 700px) 90vw, 360px" loading="lazy" />
                 <div>
                   <h3>
                     <Link to={`/vehicules/${car.id}`}>{car.name}</Link>

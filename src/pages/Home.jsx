@@ -1,3 +1,4 @@
+import { Photo, bgStyle } from '../img.jsx'
 import { Link, useNavigate } from 'react-router-dom'
 import { CATEGORY_LABELS, HERO_SLIDES, SLIDES } from '../data.js'
 import { useFleet } from '../fleet.jsx'
@@ -23,7 +24,11 @@ export default function Home() {
         <div className="hero-slides" aria-hidden="true" style={{ '--n': HERO_SLIDES.length }}>
           {HERO_SLIDES.map((sl, i) => (
             <div key={sl.src} className="hero-slide" style={{ '--i': i }}>
-              <div className="hero-slide-img" style={{ backgroundImage: `url("${sl.src}")` }} />
+              {i === 0 ? (
+                <Photo className="hero-slide-img" src={sl.src} sizes="100vw" fetchPriority="high" />
+              ) : (
+                <Photo className="hero-slide-img" src={sl.src} sizes="100vw" fetchPriority="low" loading="lazy" />
+              )}
             </div>
           ))}
         </div>
@@ -66,7 +71,7 @@ export default function Home() {
           </div>
 
           <div className="bento">
-            <Link to="/vehicules" className="bento-cell bento-hero" style={{ backgroundImage: `url("${SLIDES[1]}")` }}>
+            <Link to="/vehicules" className="bento-cell bento-hero bg-photo" style={bgStyle(SLIDES[1], 828)}>
               <h3>Une voiture adaptée à votre itinéraire</h3>
               <p>Plages de l’Ouest, cirques ou Piton de la Fournaise : comparez nos véhicules et leurs prix pour vos dates.</p>
               <span className="bento-link">Voir les véhicules</span>
@@ -91,7 +96,7 @@ export default function Home() {
                 {CARS.map((car) => (
                   <li key={car.id}>
                     <Link to={`/vehicules/${car.id}`}>
-                      <img src={car.image} alt="" loading="lazy" />
+                      <Photo src={car.image} widths={[384]} sizes="76px" loading="lazy" />
                       <span>
                         <strong>{car.name}</strong>
                         <small>
