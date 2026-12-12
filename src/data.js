@@ -98,9 +98,6 @@ export const CITIES = [
   'Le Port', 'Saint-Benoît', 'Saint-Joseph', 'Sainte-Marie', 'Saint-Leu', 'La Possession',
   'Sainte-Suzanne', 'Saint-Gilles-les-Bains', "L'Étang-Salé", 'Cilaos', 'Salazie', 'Saint-Philippe',
   'Aéroport Roland-Garros', 'Aéroport de Pierrefonds',
-  // Métropole
-  'Paris', 'Marseille', 'Lyon', 'Toulouse', 'Nice', 'Nantes', 'Montpellier', 'Strasbourg',
-  'Bordeaux', 'Lille', 'Rennes', 'Toulon', 'Grenoble', 'Dijon',
 ]
 
 // Coordonnées affichées sur la page Contact : À COMPLÉTER avec vos vraies informations.

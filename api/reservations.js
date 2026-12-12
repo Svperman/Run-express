@@ -5,10 +5,11 @@ import { rentalDays } from '../server/rental.js'
 import { hit, hset, hvalues } from '../server/store.js'
 import { busyCounts } from '../server/availability.js'
 import { notifyOwnerReservation } from '../server/email.js'
-import { OPTIONS, optionPrice } from '../src/data.js'
+import { CITIES, OPTIONS, optionPrice } from '../src/data.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const text = (v, max) => String(v ?? '').trim().slice(0, max)
+const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-']/g, ' ').toLowerCase().trim()
 
 // Demande de réservation envoyée par un client. Le prix est recalculé ici, jamais repris du navigateur.
 export default route(['POST'], async (req) => {
@@ -32,6 +33,9 @@ export default route(['POST'], async (req) => {
   if (!r.lastName || !r.firstName) throw new HttpError(400, 'Indiquez votre nom et votre prénom.')
   if (!EMAIL_RE.test(r.email)) throw new HttpError(400, 'Adresse e-mail invalide.')
   if (!r.city) throw new HttpError(400, 'Indiquez le lieu de prise en charge.')
+  const city = CITIES.find((c) => norm(c) === norm(r.city))
+  if (!city) throw new HttpError(400, 'Choisissez un lieu de prise en charge à La Réunion dans la liste.')
+  r.city = city
   if (b.terms !== true) throw new HttpError(400, 'Acceptez les conditions générales de location.')
 
   const options = OPTIONS.filter((o) => Array.isArray(b.options) && b.options.includes(o.id)).map((o) => ({

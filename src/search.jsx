@@ -179,8 +179,8 @@ export function SearchForm({ variant = 'hero', onSearch, submitLabel = 'Recherch
               ))
             ) : (
               <span>
-                Aucune agence pour « {search.city} ». Essayez « Saint », « Aéroport » ou une grande ville de
-                métropole.
+                Aucune agence pour « {search.city} ». Nos lieux sont à La Réunion : essayez « Saint » ou
+                « Aéroport ».
               </span>
             )}
           </div>
