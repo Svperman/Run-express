@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CARS, CATEGORY_LABELS, HERO_SLIDES, SLIDES } from '../data.js'
 import { usePageTitle } from '../utils.js'
@@ -10,26 +9,23 @@ export default function Home() {
   const { search } = useSearch()
   const draftCar = CARS.find((c) => c.id === search.vehicleId)
 
-  // Carrousel de fond : fondu + zoom lent, légende du lieu, barres de progression, pause
-  const DURATION = 7000
-  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const [slide, setSlide] = useState(0)
-  const [paused, setPaused] = useState(reduceMotion)
-  useEffect(() => {
-    if (paused) return
-    const id = setTimeout(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), DURATION)
-    return () => clearTimeout(id)
-  }, [paused, slide])
-  const goTo = (i) => setSlide((i + HERO_SLIDES.length) % HERO_SLIDES.length)
+  // Carrousel de fond : 100 % HTML + CSS (boutons radio, :has(), @keyframes), aucun JavaScript.
   const minPrice = Math.min(...CARS.map((c) => c.price))
 
   return (
     <>
       {/* ---------- Hero plein écran ---------- */}
       <section className="hero hero--full" aria-label="Rechercher une voiture de location">
-        <div className="hero-slides" aria-hidden="true">
+        {/* État du carrousel : « auto » (défilement), ou une photo choisie, + case pause */}
+        <input className="hc-input" type="radio" name="hero-slide" id="hs-auto" defaultChecked aria-label="Défilement automatique des photos" />
+        {HERO_SLIDES.map((sl, i) => (
+          <input key={sl.place} className="hc-input" type="radio" name="hero-slide" id={`hs-${i}`} aria-label={`Afficher : ${sl.place}`} />
+        ))}
+        <input className="hc-input" type="checkbox" id="hs-pause" aria-label="Mettre en pause le défilement des photos" />
+
+        <div className="hero-slides" aria-hidden="true" style={{ '--n': HERO_SLIDES.length }}>
           {HERO_SLIDES.map((sl, i) => (
-            <div key={sl.src} className={`hero-slide ${i === slide ? 'active' : ''}`}>
+            <div key={sl.src} className="hero-slide" style={{ '--i': i }}>
               <div className="hero-slide-img" style={{ backgroundImage: `url("${sl.src}")` }} />
             </div>
           ))}
@@ -48,38 +44,35 @@ export default function Home() {
             )}
           </div>
         </div>
-        <div className="hero-bar">
-          <p className="hero-caption" aria-live="polite">
-            <span aria-hidden="true">📍</span> <strong>{HERO_SLIDES[slide].place}</strong>
-            <span> · {HERO_SLIDES[slide].area}</span>
-          </p>
-          <div className="hero-tabs" role="group" aria-label="Choisir un paysage">
+        <div className="hero-bar" style={{ '--n': HERO_SLIDES.length }}>
+          <p className="hero-caption" aria-hidden="true">
             {HERO_SLIDES.map((sl, i) => (
-              <button
-                key={sl.place}
-                type="button"
-                className={`hero-tab ${i === slide ? 'active' : ''} ${paused ? 'paused' : ''}`}
-                aria-label={`Afficher : ${sl.place}`}
-                aria-current={i === slide}
-                onClick={() => goTo(i)}
-                style={{ '--duration': `${DURATION}ms` }}
-              >
+              <span key={sl.place} className="hero-cap" style={{ '--i': i }}>
+                <span aria-hidden="true">📍</span> <strong>{sl.place}</strong>
+                <span className="hero-cap-area"> · {sl.area}</span>
+              </span>
+            ))}
+          </p>
+          <div className="hero-tabs">
+            {HERO_SLIDES.map((sl, i) => (
+              <label key={sl.place} htmlFor={`hs-${i}`} className="hero-tab" style={{ '--i': i }}>
                 <span className="hero-tab-track">
-                  <span className="hero-tab-fill" key={i === slide ? `on-${slide}` : 'off'} />
+                  <span className="hero-tab-fill" />
                 </span>
                 <span className="hero-tab-label">{sl.place}</span>
-              </button>
+              </label>
             ))}
           </div>
           <div className="hero-actions">
-            <button
-              type="button"
-              className="carousel-button"
-              aria-label={paused ? 'Reprendre le défilement des photos' : 'Mettre en pause le défilement des photos'}
-              onClick={() => setPaused((p) => !p)}
-            >
-              {paused ? '▶' : '❚❚'}
-            </button>
+            <label htmlFor="hs-pause" className="carousel-button hc-pause" title="Mettre en pause">
+              <span aria-hidden="true">❚❚</span>
+            </label>
+            <label htmlFor="hs-pause" className="carousel-button hc-play" title="Reprendre">
+              <span aria-hidden="true">▶</span>
+            </label>
+            <label htmlFor="hs-auto" className="carousel-button hc-resume" title="Reprendre le défilement">
+              <span aria-hidden="true">↻</span>
+            </label>
             <a className="scroll-cue" href="#pourquoi">
               Découvrir <span aria-hidden="true">↓</span>
             </a>
