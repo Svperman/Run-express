@@ -48,7 +48,7 @@ Composants réutilisables : `src/components/Form.jsx` (Field, SubmitButton, Dang
 - `src/pages/` : contenu de chaque page.
 - `src/components/` : en-tête, pied de page, bandeau des pages.
 - `src/styles.css` : styles.
-- `public/sitemap.xml` et `public/robots.txt` : pour Google, remplacer `https://www.votre-domaine.re` par la vraie adresse du site.
+- `public/sitemap.xml` et `public/robots.txt` : pour Google, adresse actuelle `https://run-express.vercel.app` (à changer si vous prenez un nom de domaine).
 
 ## À faire
 
