@@ -2,6 +2,7 @@ import { HttpError, readBody, route } from '../server/http.js'
 import { adminConfigured, isAdmin, login, logout, requireAdmin } from '../server/auth.js'
 import { cleanFleet, getFleet, saveFleet } from '../server/fleet.js'
 import { hdel, hget, hset, hvalues, storeConfigured } from '../server/store.js'
+import { purgeExpired } from '../server/retention.js'
 
 const STATUSES = ['pending', 'confirmed', 'cancelled']
 const byNewest = (a, b) => (a.createdAt < b.createdAt ? 1 : -1)
@@ -30,7 +31,9 @@ export default route(['GET', 'POST'], async (req, res) => {
   requireAdmin(req)
 
   if (action === 'data' && req.method === 'GET') {
-    const [reservations, messages, cars] = await Promise.all([hvalues('rx:reservations'), hvalues('rx:messages'), getFleet()])
+    const [all, allMessages, cars] = await Promise.all([hvalues('rx:reservations'), hvalues('rx:messages'), getFleet()])
+    // Durées de conservation (politique de confidentialité) appliquées à chaque ouverture de l'administration.
+    const { reservations, messages } = await purgeExpired(all, allMessages)
     return { reservations: reservations.sort(byNewest), messages: messages.sort(byNewest), cars }
   }
   if (req.method !== 'POST') throw new HttpError(405, 'Méthode non autorisée.')

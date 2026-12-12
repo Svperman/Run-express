@@ -7,5 +7,10 @@
   <url><loc>https://run-express.vercel.app/vehicules/bmw-serie-3</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://run-express.vercel.app/presentation</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://run-express.vercel.app/faq</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://run-express.vercel.app/mentions-legales</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://run-express.vercel.app/conditions-generales</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://run-express.vercel.app/confidentialite</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://run-express.vercel.app/cookies</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
+  <url><loc>https://run-express.vercel.app/accessibilite</loc><changefreq>yearly</changefreq><priority>0.2</priority></url>
   <url><loc>https://run-express.vercel.app/contact</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
 </urlset>

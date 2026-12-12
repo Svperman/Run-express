@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { CONTACT, SITEMAP } from '../data.js'
+import { CONTACT, LEGAL_NAV, SITEMAP } from '../data.js'
+import { V } from '../pages/Legal.jsx'
 import Logo from './Logo.jsx'
 
 export default function Footer() {
@@ -25,15 +26,30 @@ export default function Footer() {
         <div>
           <h3>Nous contacter</h3>
           <ul>
-            <li>Téléphone : {CONTACT.phone}</li>
-            <li>E-mail : {CONTACT.email}</li>
+            <li>
+              Téléphone : <V>{CONTACT.phone}</V>
+            </li>
+            <li>
+              E-mail : <V>{CONTACT.email}</V>
+            </li>
             <li>
               <Link to="/contact">Formulaire de contact</Link>
             </li>
           </ul>
         </div>
       </div>
-      <p className="footer-bottom">© {new Date().getFullYear()} Run Express · Location simple, départ rapide.</p>
+      <div className="footer-bottom">
+        <p>© {new Date().getFullYear()} Run Express · Prix en euros TTC.</p>
+        <nav aria-label="Informations légales">
+          <ul className="footer-legal">
+            {LEGAL_NAV.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to}>{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </footer>
   )
 }

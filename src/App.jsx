@@ -13,6 +13,7 @@ import Reservation from './pages/Reservation.jsx'
 import { SearchProvider } from './search.jsx'
 import { FleetProvider } from './fleet.jsx'
 import Admin from './pages/Admin.jsx'
+import { Accessibilite, ConditionsGenerales, Confidentialite, Cookies, MentionsLegales } from './pages/Legal.jsx'
 
 // Garde la position : retour arrière / rechargement = même endroit qu'avant ;
 // nouvelle page = en haut (sauf lien vers une ancre, géré par la page).
@@ -64,6 +65,11 @@ export default function App() {
         <Route path="/presentation" element={<Presentation />} />
         <Route path="/faq" element={<Faq />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/mentions-legales" element={<MentionsLegales />} />
+        <Route path="/conditions-generales" element={<ConditionsGenerales />} />
+        <Route path="/confidentialite" element={<Confidentialite />} />
+        <Route path="/cookies" element={<Cookies />} />
+        <Route path="/accessibilite" element={<Accessibilite />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />

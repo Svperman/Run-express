@@ -87,10 +87,11 @@ export const CITIES = [
 ]
 
 // Coordonnées affichées sur la page Contact : À COMPLÉTER avec vos vraies informations.
+// Coordonnées affichées partout sur le site : remplacez chaque « À compléter ».
 export const CONTACT = {
-  phone: 'À compléter',
-  email: 'À compléter',
-  address: 'À compléter',
+  phone: 'À compléter : téléphone (ex. 0692 12 34 56)',
+  email: 'À compléter : e-mail (ex. contact@runexpress.re)',
+  address: 'À compléter : adresse de l’agence',
   hours: [
     ['Lundi – Vendredi', '8 h – 18 h'],
     ['Samedi', '8 h – 12 h'],
@@ -105,7 +106,7 @@ export const FAQ = [
     items: [
       {
         q: 'Comment réserver un véhicule ?',
-        a: 'Choisissez votre ville et vos dates sur la page d’accueil, cliquez sur « Réserver » sous le véhicule souhaité puis remplissez le formulaire. Vous recevez un récapitulatif par e-mail.',
+        a: 'Choisissez votre ville et vos dates sur la page d’accueil, cliquez sur « Réserver » sous le véhicule souhaité puis remplissez le formulaire. Nous vous recontactons ensuite par e-mail pour confirmer la réservation.',
       },
       {
         q: 'Puis-je modifier ou annuler ma réservation ?',
@@ -126,11 +127,11 @@ export const FAQ = [
       },
       {
         q: 'Y a-t-il un âge minimum pour louer ?',
-        a: 'Un âge minimum et une ancienneté de permis sont demandés ; ils peuvent varier selon la catégorie du véhicule. N’hésitez pas à nous contacter pour vérifier.',
+        a: 'Oui : l’âge minimum et l’ancienneté de permis demandés sont indiqués dans nos conditions générales de location (article 2).',
       },
       {
         q: 'Une caution est-elle demandée ?',
-        a: 'Oui, un dépôt de garantie est bloqué sur votre carte bancaire au départ, puis libéré au retour du véhicule.',
+        a: 'Oui, un dépôt de garantie est bloqué sur votre carte bancaire au départ, puis libéré au retour du véhicule. Son montant figure dans nos conditions générales de location (article 5).',
       },
     ],
   },
@@ -165,4 +166,49 @@ export const SITEMAP = [
   { to: '/vehicules', label: 'Nos véhicules' },
   { to: '/reservation', label: 'Réservation' },
   ...MAIN_NAV,
+]
+
+/* =========================================================
+   Informations légales (pages Mentions légales, CGL, Confidentialité…)
+   Tout ce qui commence par « À compléter » s'affiche surligné en jaune
+   sur le site : remplacez-le par vos vraies informations.
+   ========================================================= */
+export const LEGAL = {
+  company: 'À compléter : nom de l’entreprise (ou vos nom et prénom si entreprise individuelle)',
+  legalForm: 'À compléter : forme juridique (EI, SARL, SAS…)',
+  capital: 'À compléter : capital social (sauf entreprise individuelle)',
+  siren: 'À compléter : numéro SIREN / RCS (ex. RCS Saint-Denis 123 456 789)',
+  vat: 'À compléter : numéro de TVA intracommunautaire',
+  director: 'À compléter : nom du directeur de la publication',
+  // Médiateur de la consommation : obligatoire (art. L612-1 du Code de la consommation).
+  mediator: 'À compléter : nom du médiateur de la consommation',
+  mediatorContact: 'À compléter : site internet et adresse du médiateur',
+  host: {
+    name: 'Vercel Inc.',
+    address: '440 N Barranca Ave #4133, Covina, CA 91723, États-Unis',
+    contact: 'https://vercel.com/contact',
+  },
+  // Conditions de location (reprises dans les CGL).
+  rental: {
+    minAge: 'À compléter : âge minimum (ex. 21 ans)',
+    licenceYears: 'À compléter : ancienneté de permis (ex. 2 ans)',
+    deposit: 'À compléter : montant du dépôt de garantie selon la catégorie',
+    franchise: 'À compléter : montant de la franchise en cas de dommages ou de vol',
+    freeCancellation: '48 heures avant le départ',
+    lateCancellation: 'À compléter : frais en cas d’annulation tardive ou de non-présentation',
+    fuelFee: 'À compléter : prix du litre facturé + frais de service éventuels',
+    lateReturn: 'À compléter : tolérance et facturation en cas de retour en retard',
+  },
+  updatedAt: '12 décembre 2026',
+}
+
+// Version des conditions générales de location : enregistrée avec chaque réservation.
+export const CGL_VERSION = '2026-12-12'
+
+export const LEGAL_NAV = [
+  { to: '/mentions-legales', label: 'Mentions légales' },
+  { to: '/conditions-generales', label: 'Conditions générales de location' },
+  { to: '/confidentialite', label: 'Confidentialité' },
+  { to: '/cookies', label: 'Cookies' },
+  { to: '/accessibilite', label: 'Accessibilité' },
 ]

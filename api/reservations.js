@@ -47,6 +47,8 @@ export default route(['POST'], async (req) => {
     endDate: b.endDate,
     endTime: b.endTime,
     payment: 'agency',
+    termsVersion: text(b.termsVersion, 20) || 'inconnue',
+    termsAcceptedAt: new Date().toISOString(),
   }
   await hset('rx:reservations', id, reservation)
   return { reference: id, total: reservation.total, days }

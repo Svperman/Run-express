@@ -130,6 +130,10 @@ export default function Contact() {
                       ⚠ {sendError}
                     </p>
                   )}
+                  <p className="form-notice">
+                    Vos informations servent uniquement à vous répondre et sont supprimées après 1 an. Voir notre{' '}
+                    <Link to="/confidentialite">politique de confidentialité</Link>.
+                  </p>
                   <SubmitButton id="contact-submit" isValid={form.isValid} missing={form.missingLabels} busy={sending}>
                     Envoyer le message
                   </SubmitButton>

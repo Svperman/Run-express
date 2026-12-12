@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useFleet } from '../fleet.jsx'
+import { CGL_VERSION } from '../data.js'
 import { api } from '../api.js'
 import { useForm, usePersistentState } from '../hooks.js'
 import { usePageTitle } from '../utils.js'
@@ -150,6 +151,7 @@ export default function Reservation() {
           email: values.email,
           phone: values.phone,
           terms: values.terms,
+          termsVersion: CGL_VERSION,
         },
       })
     } catch (err) {
@@ -250,7 +252,9 @@ export default function Reservation() {
                   form.touch('terms')
                 }}
               />
-              <label htmlFor="terms">J’accepte les conditions générales de location.</label>
+              <label htmlFor="terms">
+                J’accepte les <Link to="/conditions-generales">conditions générales de location</Link>.
+              </label>
             </div>
             {form.errorFor('terms') && (
               <p className="field-error" id="terms-error" role="alert">
@@ -264,6 +268,12 @@ export default function Reservation() {
               ⚠ {sendError}
             </p>
           )}
+          <p className="form-notice">
+            Location à date fixe : pas de droit de rétractation (art. L221-28 du Code de la consommation). Annulation sans
+            frais jusqu’à 48 h avant le départ, voir les <Link to="/conditions-generales">conditions</Link>. Vos
+            informations servent uniquement à traiter votre réservation : voir notre{' '}
+            <Link to="/confidentialite">politique de confidentialité</Link>.
+          </p>
           <SubmitButton id="resa-submit" isValid={canSubmit} missing={missing} busy={sending}>
             {sending ? 'Envoi en cours…' : 'Envoyer ma demande de réservation'}
           </SubmitButton>
@@ -298,7 +308,7 @@ export default function Reservation() {
                 <strong>{total} €</strong>
               </li>
               <li className="recap-total">
-                <span>Total à payer</span> <strong>{total} €</strong>
+                <span>Total à payer (TTC)</span> <strong>{total} €</strong>
               </li>
             </ul>
           ) : (
