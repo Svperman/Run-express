@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CONTACT, SITEMAP } from '../data.js'
+import Logo from './Logo.jsx'
 
 export default function Footer() {
   return (
@@ -7,7 +8,7 @@ export default function Footer() {
       <div className="footer-grid">
         <div>
           <Link to="/" className="logo">
-            RUN <span>EXPRESS</span>
+            <Logo />
           </Link>
           <p>Location simple, départ rapide. Des voitures fiables pour explorer La Réunion.</p>
         </div>

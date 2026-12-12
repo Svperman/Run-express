@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { MAIN_NAV } from '../data.js'
+import Logo from './Logo.jsx'
 
 export default function Header() {
   const [open, setOpen] = useState(false)
@@ -12,7 +13,7 @@ export default function Header() {
   return (
     <header>
       <Link to="/" className="logo" aria-label="Run Express — accueil">
-        RUN <span>EXPRESS</span>
+        <Logo />
       </Link>
       <button
         className="menu-toggle"

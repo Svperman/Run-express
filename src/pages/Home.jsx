@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CARS, CATEGORY_LABELS, SLIDES } from '../data.js'
+import { CARS, CATEGORY_LABELS, HERO_SLIDES, SLIDES } from '../data.js'
 import { usePageTitle } from '../utils.js'
 import { SearchForm, useSearch } from '../search.jsx'
 
@@ -10,24 +10,30 @@ export default function Home() {
   const { search } = useSearch()
   const draftCar = CARS.find((c) => c.id === search.vehicleId)
 
-  // Carrousel de fond
+  // Carrousel de fond : fondu + zoom lent, légende du lieu, barres de progression, pause
+  const DURATION = 7000
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const [slide, setSlide] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useState(reduceMotion)
   useEffect(() => {
     if (paused) return
-    const id = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), 7000)
-    return () => clearInterval(id)
+    const id = setTimeout(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), DURATION)
+    return () => clearTimeout(id)
   }, [paused, slide])
-  const goTo = (i) => setSlide((i + SLIDES.length) % SLIDES.length)
+  const goTo = (i) => setSlide((i + HERO_SLIDES.length) % HERO_SLIDES.length)
   const minPrice = Math.min(...CARS.map((c) => c.price))
 
   return (
     <>
       {/* ---------- Hero plein écran ---------- */}
       <section className="hero hero--full" aria-label="Rechercher une voiture de location">
-        {SLIDES.map((src, i) => (
-          <div key={src} className={`hero-slide ${i === slide ? 'active' : ''}`} style={{ backgroundImage: `url("${src}")` }} aria-hidden="true" />
-        ))}
+        <div className="hero-slides" aria-hidden="true">
+          {HERO_SLIDES.map((sl, i) => (
+            <div key={sl.src} className={`hero-slide ${i === slide ? 'active' : ''}`}>
+              <div className="hero-slide-img" style={{ backgroundImage: `url("${sl.src}")` }} />
+            </div>
+          ))}
+        </div>
         <div className="hero-inner">
           <div className="hero-content">
             <p className="eyebrow">Location de voitures · La Réunion</p>
@@ -42,16 +48,42 @@ export default function Home() {
             )}
           </div>
         </div>
-        <div className="hero-controls" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <button className="carousel-button" type="button" aria-label="Paysage précédent" onClick={() => goTo(slide - 1)}>
-            ‹
-          </button>
-          <a className="scroll-cue" href="#pourquoi">
-            Découvrir <span aria-hidden="true">↓</span>
-          </a>
-          <button className="carousel-button" type="button" aria-label="Paysage suivant" onClick={() => goTo(slide + 1)}>
-            ›
-          </button>
+        <div className="hero-bar">
+          <p className="hero-caption" aria-live="polite">
+            <span aria-hidden="true">📍</span> <strong>{HERO_SLIDES[slide].place}</strong>
+            <span> · {HERO_SLIDES[slide].area}</span>
+          </p>
+          <div className="hero-tabs" role="group" aria-label="Choisir un paysage">
+            {HERO_SLIDES.map((sl, i) => (
+              <button
+                key={sl.place}
+                type="button"
+                className={`hero-tab ${i === slide ? 'active' : ''} ${paused ? 'paused' : ''}`}
+                aria-label={`Afficher : ${sl.place}`}
+                aria-current={i === slide}
+                onClick={() => goTo(i)}
+                style={{ '--duration': `${DURATION}ms` }}
+              >
+                <span className="hero-tab-track">
+                  <span className="hero-tab-fill" key={i === slide ? `on-${slide}` : 'off'} />
+                </span>
+                <span className="hero-tab-label">{sl.place}</span>
+              </button>
+            ))}
+          </div>
+          <div className="hero-actions">
+            <button
+              type="button"
+              className="carousel-button"
+              aria-label={paused ? 'Reprendre le défilement des photos' : 'Mettre en pause le défilement des photos'}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? '▶' : '❚❚'}
+            </button>
+            <a className="scroll-cue" href="#pourquoi">
+              Découvrir <span aria-hidden="true">↓</span>
+            </a>
+          </div>
         </div>
       </section>
 

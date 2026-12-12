@@ -1,10 +1,19 @@
 // Données du site : modifiez ce fichier pour changer les véhicules, villes, FAQ et coordonnées.
 
-export const SLIDES = [
+const SLIDES_URL = [
   'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/L%27Ermitage_beach%2C_R%C3%A9union.jpg/1920px-L%27Ermitage_beach%2C_R%C3%A9union.jpg',
   'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Volcan_de_la_Fournaise_-_Ile_de_la_R%C3%A9union.jpg/1920px-Volcan_de_la_Fournaise_-_Ile_de_la_R%C3%A9union.jpg',
   'https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Ile_de_La_R%C3%A9union._Avril_2015_Cap_Noir.jpg/1920px-Ile_de_La_R%C3%A9union._Avril_2015_Cap_Noir.jpg',
 ]
+export const SLIDES = SLIDES_URL
+
+// Photos du carrousel d'accueil (avec le nom du lieu affiché en légende).
+export const HERO_SLIDES = [
+  { place: 'Plage de l’Ermitage', area: 'Saint-Gilles, Ouest', src: SLIDES_URL[0] },
+  { place: 'Piton de la Fournaise', area: 'Volcan, Sud-Est', src: SLIDES_URL[1] },
+  { place: 'Cap Noir', area: 'Dos d’Âne, vue sur Mafate', src: SLIDES_URL[2] },
+]
+
 
 export const commons = (file, width = 800) =>
   `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`
