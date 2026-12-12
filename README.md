@@ -59,4 +59,16 @@ Composants réutilisables : `src/components/Form.jsx` (Field, SubmitButton, Dang
 - Compléter les coordonnées (téléphone, e-mail, adresse) dans `src/data.js`.
 - Vérifier les réponses de la FAQ par rapport à vos conditions générales de location.
 - Réservation et formulaire de contact : confirmation à l'écran seulement, rien n'est enregistré ni envoyé. Il faudra un back-end (ou un service d'envoi d'e-mail) pour la mise en service.
-- À l'hébergement : configurer la redirection de toutes les adresses vers `index.html` (sinon `/faq` donnera une erreur 404 au rechargement). Sur Netlify : fichier `public/_redirects` contenant `/* /index.html 200` ; sur Vercel, c'est automatique avec le préréglage Vite.
+- À l'hébergement : configurer la redirection de toutes les adresses vers `index.html` (sinon `/faq` donnera une erreur 404 au rechargement). Sur Vercel, c'est réglé par `vercel.json`. Sur Netlify : fichier `public/_redirects` contenant `/* /index.html 200`.
+
+## Mise en ligne automatique
+
+Le dépôt GitHub `Svperman/Run-express` est relié à Vercel : chaque envoi sur la branche `main` met le site en ligne automatiquement (environ 1 minute).
+
+Pour récupérer la dernière version sur votre PC :
+
+```bash
+git pull
+npm install
+npm run dev
+```
