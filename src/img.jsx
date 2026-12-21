@@ -29,19 +29,28 @@ export function bgStyle(src, w = 1200) {
   }
 }
 
-/** <img> optimisée ; si l'optimisation échoue, recharge la photo d'origine. */
-export function Photo({ src, sizes = '100vw', widths, alt = '', ...rest }) {
+/**
+ * <img> optimisée ; si l'optimisation échoue, recharge la photo d'origine.
+ * Tant que la photo n'est pas arrivée, la classe « is-loading » affiche un squelette à sa place.
+ */
+export function Photo({ src, sizes = '100vw', widths, alt = '', className = '', ...rest }) {
   const [failed, setFailed] = useState(false)
+  const [doneSrc, setDoneSrc] = useState(null)
+  const done = () => setDoneSrc(src)
   const optimized = !failed && canOptimize(src)
   return (
     <img
       {...rest}
+      // Photo déjà en cache : chargée avant que React n'écoute « onLoad ».
+      ref={(el) => el?.complete && el.naturalWidth > 0 && doneSrc !== src && done()}
+      className={`${className} ${doneSrc === src ? '' : 'is-loading'}`.trim() || undefined}
+      onLoad={done}
       alt={alt}
       src={optimized ? imgUrl(src, (widths || WIDTHS)[Math.min(2, (widths || WIDTHS).length - 1)]) : src}
       srcSet={optimized ? srcSet(src, widths) : undefined}
       sizes={optimized ? sizes : undefined}
       decoding="async"
-      onError={optimized ? () => setFailed(true) : undefined}
+      onError={optimized ? () => setFailed(true) : done}
     />
   )
 }

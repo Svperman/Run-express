@@ -4,7 +4,7 @@ import { getFleet } from '../server/fleet.js'
 import { rentalDays } from '../server/rental.js'
 import { hit, hset, hvalues } from '../server/store.js'
 import { busyCounts } from '../server/availability.js'
-import { notifyOwnerReservation } from '../server/email.js'
+import { emailClientReceived, notifyOwnerReservation } from '../server/email.js'
 import { CITIES, OPTIONS, optionPrice } from '../src/data.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -76,6 +76,6 @@ export default route(['POST'], async (req) => {
     termsAcceptedAt: new Date().toISOString(),
   }
   await hset('rx:reservations', id, reservation)
-  await notifyOwnerReservation(reservation)
-  return { reference: id, total: reservation.total, days }
+  const [, emailSent] = await Promise.all([notifyOwnerReservation(reservation), emailClientReceived(reservation)])
+  return { reference: id, total: reservation.total, days, emailSent }
 })

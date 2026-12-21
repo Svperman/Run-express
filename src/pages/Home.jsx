@@ -4,6 +4,7 @@ import { CATEGORY_LABELS, HERO_SLIDES, SLIDES } from '../data.js'
 import { useFleet } from '../fleet.jsx'
 import { usePageTitle } from '../utils.js'
 import { SearchForm, useSearch } from '../search.jsx'
+import { MiniCarsSkeleton } from '../components/Skeleton.jsx'
 import { CarSpecsInline } from '../components/CarSpecs.jsx'
 import GoogleReviews from '../components/GoogleReviews.jsx'
 
@@ -11,7 +12,7 @@ export default function Home() {
   usePageTitle()
   const navigate = useNavigate()
   const { search } = useSearch()
-  const { cars: allCars, available: CARS } = useFleet()
+  const { cars: allCars, available: CARS, ready } = useFleet()
   const draftCar = allCars.find((c) => c.id === search.vehicleId)
 
   // Carrousel de fond : fondu automatique en CSS (@keyframes), aucun JavaScript.
@@ -80,7 +81,7 @@ export default function Home() {
             <div className="bento-cell bento-price">
               <h3>Prix TTC à la journée</h3>
               <p className="bento-big">
-                dès {minPrice} €<small> / jour</small>
+                {ready ? <>dès {minPrice} €<small> / jour</small></> : <span className="skeleton skeleton-price" aria-hidden="true" />}
               </p>
               <p className="muted">Dépôt de garantie, franchise et options sont détaillés sur chaque fiche.</p>
             </div>
@@ -92,7 +93,8 @@ export default function Home() {
 
             <div className="bento-cell bento-fleet">
               <h3>Nos véhicules</h3>
-              <ul>
+              {!ready && <MiniCarsSkeleton />}
+              {ready && <ul>
                 {CARS.map((car) => (
                   <li key={car.id}>
                     <Link to={`/vehicules/${car.id}`}>
@@ -107,7 +109,7 @@ export default function Home() {
                     </Link>
                   </li>
                 ))}
-              </ul>
+              </ul>}
             </div>
           </div>
         </section>

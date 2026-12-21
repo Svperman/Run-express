@@ -6,6 +6,7 @@ import { CATEGORY_LABELS, LOCATIONS, SLIDES } from '../data.js'
 import { useFleet } from '../fleet.jsx'
 import { SearchForm, useSearch } from '../search.jsx'
 import { usePageDescription, usePageTitle } from '../utils.js'
+import { LocationCarsSkeleton } from '../components/Skeleton.jsx'
 import { CarSpecsInline } from '../components/CarSpecs.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -16,7 +17,7 @@ export default function LocationPage() {
   usePageDescription(loc?.description)
   const navigate = useNavigate()
   const { update } = useSearch()
-  const { available } = useFleet()
+  const { available, ready } = useFleet()
 
   // Le lieu de la page est proposé directement dans la recherche.
   useEffect(() => {
@@ -56,7 +57,8 @@ export default function LocationPage() {
 
         <section aria-labelledby="loc-cars">
           <h2 id="loc-cars">Nos véhicules</h2>
-          <ul className="location-cars">
+          {!ready && <LocationCarsSkeleton />}
+          {ready && <ul className="location-cars">
             {available.map((car) => (
               <li key={car.id} className="squircle">
                 <Photo src={car.image} widths={[384, 640, 828]} sizes="(max-width: 700px) 90vw, 360px" loading="lazy" />
@@ -71,7 +73,7 @@ export default function LocationPage() {
                 </div>
               </li>
             ))}
-          </ul>
+          </ul>}
         </section>
 
         <nav className="location-others" aria-labelledby="loc-others">

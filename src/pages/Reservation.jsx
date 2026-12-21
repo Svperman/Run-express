@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useFleet, useUnavailable } from '../fleet.jsx'
 import { CGL_VERSION, OPTIONS, optionLabel, optionPrice, optionsTotal } from '../data.js'
+import { downloadIcs } from '../calendar.js'
 import { api } from '../api.js'
 import { useForm, usePersistentState } from '../hooks.js'
 import { usePageTitle } from '../utils.js'
+import { ReservationSkeleton } from '../components/Skeleton.jsx'
 import { DangerZone, Field, Progress, SubmitButton, UndoToast } from '../components/Form.jsx'
 import { SearchForm, formatDateTime, useSearch } from '../search.jsx'
 
@@ -14,7 +16,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const FIELDS = {
   lastName: { id: 'last-name', label: 'Nom' },
   firstName: { id: 'first-name', label: 'Prénom' },
-  email: { id: 'email', label: 'E-mail', hint: 'Nous y envoyons la confirmation.' },
+  email: { id: 'email', label: 'E-mail', hint: 'Nous vous répondons à cette adresse.' },
   phone: { id: 'phone', label: 'Téléphone', hint: 'Utile si nous devons vous joindre le jour J.' },
   deliveryAddress: { id: 'delivery-address', label: 'Adresse de livraison', hint: 'Hôtel ou domicile : adresse complète et commune.' },
   payment: { id: 'pay-agency', label: 'Mode de paiement' },
@@ -26,8 +28,8 @@ const EMPTY = { lastName: '', firstName: '', email: '', phone: '', options: [], 
 export default function Reservation() {
   usePageTitle('Réservation')
   const { search, isValid: searchValid, days, update } = useSearch()
-  const { cars } = useFleet()
-  const taken = useUnavailable()
+  const { cars, ready } = useFleet()
+  const { taken } = useUnavailable()
   const car = cars.find((c) => c.id === search.vehicleId)
   const [confirmed, setConfirmed] = usePersistentState('runexpress:confirmed', null)
   const [undo, setUndo] = useState(null)
@@ -61,6 +63,8 @@ export default function Reservation() {
   const toggleOption = (id, on) =>
     form.setValue('options', on ? [...new Set([...(values.options || []), id])] : (values.options || []).filter((x) => x !== id))
 
+  if (search.vehicleId && !ready) return <ReservationSkeleton />
+
   // ---------- Confirmation ----------
   if (confirmed && !car) {
     return (
@@ -88,8 +92,23 @@ export default function Reservation() {
               <span>À payer à la prise en charge</span> <strong>{confirmed.total} €</strong>
             </li>
           </ul>
-          <p className="muted">Nous vérifions la disponibilité et revenons vers vous à {confirmed.email} pour confirmer. Gardez votre référence. Le jour J : permis et carte bancaire.</p>
+          {confirmed.emailSent && (
+            <p>
+              Un récapitulatif vient de partir à <strong>{confirmed.email}</strong>. Pensez à regarder dans les indésirables.
+            </p>
+          )}
+          <h2 className="h-small">Et maintenant ?</h2>
+          <ol className="next-steps">
+            <li>Nous vérifions la disponibilité du véhicule.</li>
+            <li>Nous revenons vers vous à {confirmed.email} pour confirmer. Gardez votre référence.</li>
+            <li>Le jour J, venez avec votre permis et votre carte bancaire.</li>
+          </ol>
           <div className="actions">
+            {confirmed.startDate && (
+              <button type="button" className="btn btn-primary" onClick={() => downloadIcs(confirmed)}>
+                Ajouter à mon agenda
+              </button>
+            )}
             <Link className="btn btn-secondary" to="/vehicules" onClick={() => setConfirmed(null)}>
               Faire une autre réservation
             </Link>
@@ -183,6 +202,12 @@ export default function Reservation() {
       start: formatDateTime(search.startDate, search.startTime),
       end: formatDateTime(search.endDate, search.endTime),
       total: result.total,
+      emailSent: Boolean(result.emailSent),
+      // Dates brutes, pour le fichier agenda.
+      startDate: search.startDate,
+      startTime: search.startTime,
+      endDate: search.endDate,
+      endTime: search.endTime,
     })
     form.reset()
     update({ vehicleId: '' })

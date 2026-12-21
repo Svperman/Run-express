@@ -6,9 +6,52 @@
     <meta name="theme-color" content="#123f86" />
     <meta name="description" content="Location de voiture à La Réunion : citadines, SUV et berlines, prix TTC clairs, remise des clés à l’aéroport ou en ville." />
     <title>Run Express - Location de voiture</title>
+    <!-- Squelette affiché avant l'arrivée du JavaScript ; React le remplace au démarrage. -->
+    <style>
+      body { margin: 0; }
+      .boot { min-height: 100vh; background: #f4f7fc; }
+      .boot-bar { display: flex; align-items: center; box-sizing: border-box; height: 80px; padding: 0 5%; background: #123f86; }
+      @media (min-width: 521px) { .boot-bar { height: 82px; } }
+      .boot-bar svg { width: 38px; height: 38px; }
+      .boot-body { display: grid; gap: 22px; width: min(1120px, 90%); margin: 40px auto; }
+      .boot-body i, .boot-hero i { display: block; border-radius: 16px; background: #dfe7f3; animation: boot-pulse 1.4s ease-in-out infinite; }
+      .boot-hero { display: none; box-sizing: border-box; min-height: calc(100vh - 80px); padding: 0 5%; place-content: center; justify-items: center; gap: 22px; background: linear-gradient(#5c6f94, #2a4270); }
+      .boot-hero i { background: #ffffff40; }
+      .is-home .boot-hero { display: grid; }
+      .is-home .boot-body, .is-admin .boot { display: none; }
+      .boot-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      @keyframes boot-pulse { 50% { opacity: .55; } }
+      @media (prefers-reduced-motion: reduce) { .boot i { animation: none; } }
+    </style>
+    <script>
+      document.documentElement.className = location.pathname === '/' ? 'is-home' : /^\/admin(\/|$)/.test(location.pathname) ? 'is-admin' : ''
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">
+        <span class="boot-text" role="status">Chargement…</span>
+        <div class="boot-bar" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <rect x="1" y="1" width="38" height="38" rx="10" fill="#1b54ad" stroke="#f4f7fc" stroke-width="2" />
+            <path fill="#ffc72c" d="M20 22 12 4h4ZM20 22 18 3h4ZM20 22 24 4h4ZM20 22 4 10l2 4ZM20 22 36 10l-2 4Z" />
+            <path d="M5 35 20 18l15 17Z" fill="#d62828" />
+          </svg>
+        </div>
+        <div class="boot-hero" aria-hidden="true">
+          <i style="width: min(620px, 85vw); height: 64px"></i>
+          <i style="width: min(480px, 75vw); height: 44px"></i>
+          <i style="width: 90vw; max-width: 1180px; height: clamp(110px, 40vh, 320px)"></i>
+        </div>
+        <div class="boot-body" aria-hidden="true">
+          <i style="width: 55%; height: 38px"></i>
+          <i style="height: 180px"></i>
+          <i style="height: 180px"></i>
+          <i style="height: 180px"></i>
+        </div>
+      </div>
+    </div>
+    <noscript>Activez JavaScript dans votre navigateur pour afficher le site Run Express.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

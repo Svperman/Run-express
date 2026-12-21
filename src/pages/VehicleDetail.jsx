@@ -1,7 +1,9 @@
 import { Photo } from '../img.jsx'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
+import AvailabilityStatus from '../components/AvailabilityStatus.jsx'
+import { VehicleDetailSkeleton } from '../components/Skeleton.jsx'
 import PriceDetails from '../components/PriceDetails.jsx'
 import { useFleet, useUnavailable } from '../fleet.jsx'
 import { CarSpecsGrid } from '../components/CarSpecs.jsx'
@@ -9,10 +11,16 @@ import { usePageDescription, usePageTitle } from '../utils.js'
 import { SearchForm, SearchSummary, useSearch } from '../search.jsx'
 import NotFound from './NotFound.jsx'
 
+/** Squelette tant que la flotte n'est pas arrivée : ni ancien prix, ni « véhicule introuvable » à tort. */
 export default function VehicleDetail() {
+  const { ready } = useFleet()
+  return ready ? <VehiclePage /> : <VehicleDetailSkeleton />
+}
+
+function VehiclePage() {
   const { id } = useParams()
   const { cars, available } = useFleet()
-  const taken = useUnavailable()
+  const { taken, status, retry } = useUnavailable()
   const car = cars.find((c) => c.id === id)
   usePageTitle(car?.name ?? 'Véhicule introuvable')
   usePageDescription(car ? `Louez la ${car.name} à La Réunion dès ${car.price} € par jour TTC. ${car.description}` : undefined)
@@ -21,10 +29,26 @@ export default function VehicleDetail() {
   const [editing, setEditing] = useState(false)
   const [tried, setTried] = useState(false)
 
+  // Barre « Réserver » sur mobile : visible tant que le vrai bouton est plus bas dans la page.
+  const boxRef = useRef(null)
+  const ctaRef = useRef(null)
+  const [showBar, setShowBar] = useState(false)
+  const bookable = Boolean(car) && car.available !== false
+  useEffect(() => {
+    const el = ctaRef.current
+    if (!bookable || !el) return setShowBar(false)
+    // Marge haute immense : le bouton compte comme « atteint » même une fois dépassé.
+    // La barre réapparaît donc aussi quand on remonte d'un coup en haut de la page.
+    const observer = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting), { rootMargin: '100000px 0px 0px 0px' })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [bookable, id])
+
   if (!car) return <NotFound />
 
   const others = available.filter((c) => c.id !== car.id)
   const showForm = editing || !isValid
+  const isTaken = isValid && taken.has(car.id)
 
   const reserve = () => {
     if (!isValid) {
@@ -36,6 +60,11 @@ export default function VehicleDetail() {
     }
     update({ vehicleId: car.id })
     navigate('/reservation')
+  }
+
+  const changeDates = () => {
+    setEditing(true)
+    boxRef.current?.scrollIntoView({ block: 'start' })
   }
 
   return (
@@ -74,7 +103,7 @@ export default function VehicleDetail() {
             </Link>
           </section>
         ) : (
-        <section className="rental-box" aria-labelledby="rental-title">
+        <section className="rental-box" aria-labelledby="rental-title" ref={boxRef}>
           <h2 id="rental-title" className="h-small">
             Votre location
           </h2>
@@ -106,7 +135,10 @@ export default function VehicleDetail() {
             </p>
           )}
 
-          {isValid && taken.has(car.id) ? (
+          <AvailabilityStatus status={status} onRetry={retry} readyText={isTaken ? '' : '✓ Disponible à vos dates'} />
+
+          <div ref={ctaRef}>
+          {isTaken ? (
             <div className="taken-box" role="status">
               <p>
                 <strong>Déjà loué à ces dates.</strong> Changez vos dates ou choisissez un autre véhicule.
@@ -138,6 +170,7 @@ export default function VehicleDetail() {
             )}
           </div>
           )}
+          </div>
           <p className="muted small">Paiement à la prise en charge. Annulation possible depuis la page Contact.</p>
         </section>
         )}
@@ -159,6 +192,18 @@ export default function VehicleDetail() {
           </ul>
         </nav>
       </div>
+
+      {showBar && (
+        <div className="book-bar" role="region" aria-label="Réserver">
+          <p>
+            <strong>{isValid ? `${car.price * days} €` : `${car.price} €`}</strong>
+            <small>{isTaken ? 'Déjà loué à ces dates' : isValid ? `TTC pour ${days} jour${days > 1 ? 's' : ''}` : 'TTC par jour'}</small>
+          </p>
+          <button type="button" className={`btn ${isTaken ? 'btn-secondary' : 'btn-primary'}`} onClick={isTaken ? changeDates : reserve}>
+            {isTaken ? 'Changer les dates' : isValid ? 'Réserver' : 'Compléter ma recherche'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

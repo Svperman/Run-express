@@ -107,11 +107,11 @@ export const CATEGORY_LABELS = { citadine: 'Citadine', suv: 'SUV', premium: 'Pre
 export const GEARBOX_LABELS = { manual: 'Boîte manuelle', automatic: 'Boîte automatique' }
 
 export const CITIES = [
-  // La Réunion
+  // Les aéroports d'abord : ce sont les lieux les plus demandés.
+  'Aéroport Roland-Garros', 'Aéroport de Pierrefonds',
   'Saint-Denis', 'Saint-Paul', 'Saint-Pierre', 'Le Tampon', 'Saint-André', 'Saint-Louis',
   'Le Port', 'Saint-Benoît', 'Saint-Joseph', 'Sainte-Marie', 'Saint-Leu', 'La Possession',
   'Sainte-Suzanne', 'Saint-Gilles-les-Bains', "L'Étang-Salé", 'Cilaos', 'Salazie', 'Saint-Philippe',
-  'Aéroport Roland-Garros', 'Aéroport de Pierrefonds',
 ]
 
 // Coordonnées affichées sur la page Contact : À COMPLÉTER avec vos vraies informations.

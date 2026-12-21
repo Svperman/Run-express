@@ -88,6 +88,23 @@ export function notifyOwnerMessage(m) {
   })
 }
 
+/**
+ * Accusé de réception envoyé au client dès sa demande.
+ * L'adresse n'est pas encore vérifiée : l'e-mail ne reprend aucun texte libre (nom, adresse de livraison),
+ * pour que le formulaire ne puisse pas servir à envoyer du contenu à un tiers.
+ */
+export function emailClientReceived(r) {
+  if (!clientEmailsEnabled()) return Promise.resolve(false)
+  return send({
+    to: r.email,
+    replyTo: OWNER() || undefined,
+    subject: `Demande de réservation ${r.id} bien reçue`,
+    title: 'Nous avons bien reçu votre demande',
+    rows: resaRows({ ...r, deliveryAddress: '' }),
+    outro: 'Votre réservation n’est pas encore confirmée : nous vérifions la disponibilité du véhicule et vous répondons par e-mail. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.',
+  })
+}
+
 export function emailClientStatus(r) {
   if (!clientEmailsEnabled()) return Promise.resolve(false)
   if (r.status === 'confirmed')

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
@@ -11,7 +11,7 @@ import Vehicles from './pages/Vehicles.jsx'
 import VehicleDetail from './pages/VehicleDetail.jsx'
 import Reservation from './pages/Reservation.jsx'
 import { SearchProvider } from './search.jsx'
-import { FleetProvider } from './fleet.jsx'
+import { FleetProvider, useFleet } from './fleet.jsx'
 import Admin from './pages/Admin.jsx'
 import WhatsAppButton from './components/WhatsAppButton.jsx'
 import LocationPage from './pages/LocationPage.jsx'
@@ -23,6 +23,17 @@ import { Accessibilite, ConditionsGenerales, Confidentialite, Cookies, MentionsL
 function ScrollManager() {
   const location = useLocation()
   const navigationType = useNavigationType()
+  const { ready } = useFleet()
+  const pending = useRef(null)
+
+  // Au rechargement, le squelette peut être plus court que la page : on revient à la bonne hauteur
+  // une fois le contenu arrivé, sauf si la personne a déjà fait défiler.
+  useEffect(() => {
+    const cancel = () => (pending.current = null)
+    const events = ['wheel', 'touchmove', 'keydown', 'mousedown']
+    events.forEach((n) => window.addEventListener(n, cancel, { passive: true }))
+    return () => events.forEach((n) => window.removeEventListener(n, cancel))
+  }, [])
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
@@ -32,8 +43,10 @@ function ScrollManager() {
     const key = `runexpress:scroll:${location.pathname}`
     if (navigationType === 'POP') {
       const y = Number(sessionStorage.getItem(key)) || 0
+      pending.current = ready ? null : y
       window.scrollTo(0, y)
     } else if (!location.hash) {
+      pending.current = null
       window.scrollTo(0, 0)
     }
     let frame = 0
@@ -47,6 +60,12 @@ function ScrollManager() {
       window.removeEventListener('scroll', onScroll)
     }
   }, [location.key]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useLayoutEffect(() => {
+    if (!ready || pending.current === null) return
+    window.scrollTo(0, pending.current)
+    pending.current = null
+  }, [ready])
 
   return null
 }

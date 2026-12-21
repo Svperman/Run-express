@@ -2,6 +2,8 @@ import { Photo } from '../img.jsx'
 import { Link } from 'react-router-dom'
 import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
 import { useFleet, useUnavailable } from '../fleet.jsx'
+import AvailabilityStatus from '../components/AvailabilityStatus.jsx'
+import { VehicleListSkeleton } from '../components/Skeleton.jsx'
 import { CarSpecsInline } from '../components/CarSpecs.jsx'
 import { usePersistentState } from '../hooks.js'
 import { usePageDescription, usePageTitle } from '../utils.js'
@@ -16,8 +18,8 @@ export default function Vehicles() {
   const { search, isValid, days } = useSearch()
   const [filters, setFilters] = usePersistentState('runexpress:filters', ALL)
   const filtersActive = filters.category !== 'all' || filters.gearbox !== 'all'
-  const { available: CARS } = useFleet()
-  const taken = useUnavailable()
+  const { available: CARS, ready } = useFleet()
+  const { taken, status, retry } = useUnavailable()
   const cars = CARS.filter(
     (c) =>
       (filters.category === 'all' || c.category === filters.category) &&
@@ -29,13 +31,13 @@ export default function Vehicles() {
       <h1>Nos véhicules</h1>
 
       <section className="panel" aria-label="Votre recherche">
-        <SearchForm variant="compact" submitLabel="Mettre à jour" idPrefix="list-" />
+        <SearchForm variant="compact" submitLabel="Mettre à jour" secondary idPrefix="list-" />
       </section>
 
       <div className="list-toolbar">
         <p className="muted" aria-live="polite">
-          {cars.length} véhicule{cars.length > 1 ? 's' : ''}
-          {isValid ? `, prix pour ${days} jour${days > 1 ? 's' : ''} à ${search.city}` : ''}
+          {ready ? `${cars.length} véhicule${cars.length > 1 ? 's' : ''}` : 'Chargement des véhicules'}
+          {ready && isValid ? `, prix pour ${days} jour${days > 1 ? 's' : ''} à ${search.city}` : ''}
         </p>
         <div className="filters">
           <Field id="filter-category" label="Catégorie">
@@ -61,7 +63,11 @@ export default function Vehicles() {
         </div>
       </div>
 
-      {cars.length ? (
+      {ready && <AvailabilityStatus status={status} onRetry={retry} readyText="✓ Disponibilités à jour pour vos dates" />}
+
+      {!ready ? (
+        <VehicleListSkeleton />
+      ) : cars.length ? (
         <ul className="vehicle-list">
           {[...cars].sort((a, b) => taken.has(a.id) - taken.has(b.id)).map((car) => {
             const selected = car.id === search.vehicleId

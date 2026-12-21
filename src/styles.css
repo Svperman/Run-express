@@ -743,3 +743,73 @@ main.page.about { width: min(760px, 90%); max-width: none; margin: 48px auto 72p
 /* ---------- Photos optimisées ---------- */
 .hero-slide-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .bg-photo { background-image: var(--bg-fallback, none); background-image: var(--bg-set, var(--bg-fallback, none)); }
+
+/* =========================================================
+   Ergonomie mobile : barre « Réserver », zones de clic, disponibilités
+   ========================================================= */
+
+/* ---------- Vérification des disponibilités ---------- */
+.avail { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 24px; color: var(--ink-2); font-size: .95rem; line-height: 1.45; }
+.avail:empty { display: none; }
+.avail--ready { color: #18794e; font-weight: 700; }
+.avail--error { padding: 10px 14px; border-radius: 10px; background: #fff4d6; color: #5b4300; }
+.avail-spinner { width: 16px; height: 16px; flex: none; border: 2px solid var(--line); border-top-color: var(--c30-2); border-radius: 50%; animation: avail-spin .8s linear infinite; }
+@keyframes avail-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .avail-spinner { animation: none; } }
+
+/* ---------- Barre « Réserver » (écrans où la fiche est sur une colonne) ---------- */
+.rental-box { scroll-margin-top: calc(var(--header-h) + 16px); }
+.book-bar { display: none; }
+@media (max-width: 1000px) {
+  .book-bar { position: fixed; z-index: 39; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 5% calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: white; box-shadow: 0 -6px 20px #14213d1f; }
+  .book-bar p { display: grid; margin: 0; }
+  .book-bar strong { font-size: 1.35rem; line-height: 1.15; letter-spacing: -.02em; }
+  .book-bar small { color: var(--ink-3); font-size: .85rem; }
+  .book-bar .btn { min-height: 48px; }
+  body:has(.book-bar) .whatsapp-btn { bottom: calc(88px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Confirmation ---------- */
+.next-steps { display: grid; gap: 8px; max-width: 65ch; margin: 0 0 18px; padding-left: 1.3em; line-height: 1.55; }
+
+/* ---------- Case à cocher : ne rétrécit plus à côté d'un texte long ---------- */
+.checkbox input { width: 24px; height: 24px; flex: none; }
+.checkbox label { padding: 10px 0; }
+
+/* ---------- Zones de clic d'au moins 44 px au doigt ---------- */
+@media (max-width: 1000px), (pointer: coarse) {
+  .menu-toggle, header .logo, footer .logo, .split-back { min-height: 44px; }
+  .menu-toggle { min-width: 46px; }
+  .split-back { display: inline-flex; align-items: center; }
+  .city-suggestions { max-height: 318px; }
+  .city-suggestions button { min-height: 44px; }
+  .btn-link, .btn-danger-link { min-height: 44px; }
+  footer li { margin-bottom: 0; }
+  footer li a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer-legal { gap: 0 20px; }
+}
+@media (max-width: 520px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 26px 20px; }
+  .footer-grid > div { grid-column: 1 / -1; }
+  /* Options : le prix passe sous le libellé, le texte n'est plus écrasé. */
+  .option-item { grid-template-columns: auto 1fr; }
+  .option-item .option-price { grid-column: 2; justify-self: start; text-align: left; }
+}
+
+/* =========================================================
+   Squelettes de chargement (src/components/Skeleton.jsx et Photo dans src/img.jsx)
+   ========================================================= */
+.skeleton, img.is-loading { background-color: #dfe7f3; background-image: linear-gradient(100deg, #ffffff00 35%, #ffffffb3 50%, #ffffff00 65%); background-repeat: no-repeat; background-size: 200% 100%; animation: skeleton-shine 1.4s linear infinite; }
+.skeleton { display: block; max-width: 100%; border-radius: 6px; }
+@keyframes skeleton-shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+/* Accueil : fond foncé, le titre blanc reste lisible avant la photo. */
+.hero-slide-img.is-loading { background-color: var(--c30); background-image: none; animation: none; }
+.skeleton-stack { display: grid; align-content: start; gap: 12px; }
+.skeleton-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.skeleton-photo { width: 100%; height: 140px !important; border-radius: 11px !important; }
+.skeleton-btn { width: 150px !important; }
+.skeleton-price { width: 150px; height: 1em; background-color: #e3ab12; }
+.bento-fleet .skeleton-mini { display: flex; align-items: center; gap: 12px; padding: 6px; }
+.skeleton-mini > .skeleton { flex: none; } .skeleton-mini .skeleton-stack { flex: 1; gap: 7px; }
+@media (max-width: 640px) { .skeleton-photo { height: 180px !important; } .skeleton-btn { width: 100% !important; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, img.is-loading { animation: none; background-image: none; } }

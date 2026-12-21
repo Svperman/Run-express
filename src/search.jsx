@@ -88,8 +88,9 @@ const FIELD_IDS = { city: 'city', startDate: 'start-date', startTime: 'start-tim
 /**
  * Formulaire de recherche : lieu, date + heure de départ, date + heure de retour, « Rechercher ».
  * variant="hero" (accueil) ou "compact" (liste, fiche véhicule).
+ * secondary : bouton bordé, quand une autre action de la page est plus importante.
  */
-export function SearchForm({ variant = 'hero', onSearch, submitLabel = 'Rechercher', idPrefix = '' }) {
+export function SearchForm({ variant = 'hero', onSearch, submitLabel = 'Rechercher', idPrefix = '', secondary = false }) {
   const { search, update, errors, isValid } = useSearch()
   const [tried, setTried] = useState(false)
   const [touched, setTouched] = useState({})
@@ -212,7 +213,7 @@ export function SearchForm({ variant = 'hero', onSearch, submitLabel = 'Recherch
         </select>
       </Field>
 
-      <button type="submit" className="btn btn-primary sf-submit">
+      <button type="submit" className={`btn ${secondary ? 'btn-secondary' : 'btn-primary'} sf-submit`}>
         {submitLabel}
       </button>
     </form>

@@ -38,6 +38,11 @@ Menu du haut : Présentation, FAQ, Contact. Le pied de page contient le plan du 
 - **Supprimer à part** : « Effacer » séparé en bas, en rouge, avec « Annuler » pendant 8 secondes.
 - **Pages vides utiles** : aucun véhicule, aucune réponse FAQ, page introuvable : explication + boutons pour s'en sortir.
 - **Bouton grisé expliqué** : la liste des champs manquants s'affiche à côté ; un clic amène au premier champ à corriger.
+- **Réserver à portée de pouce** : sur mobile, une barre fixe garde le prix et « Réserver » visibles sur la fiche véhicule.
+- **Zones de clic** : 44 px minimum au doigt (menus, listes, pied de page).
+- **Attente visible** : « Vérification des disponibilités… », et un message clair si la vérification échoue.
+- **Squelettes de chargement** : avant le JavaScript (`index.html`), pour les véhicules (`src/components/Skeleton.jsx`) et pour chaque photo (`src/img.jsx`).
+- **Fin de parcours soignée** : étapes suivantes, ajout à l'agenda (`src/calendar.js`) et accusé de réception par e-mail (si `EMAIL_FROM` est configuré).
 - **Lignes courtes** : textes limités à environ 65 caractères par ligne.
 
 Composants réutilisables : `src/components/Form.jsx` (Field, SubmitButton, DangerZone, UndoToast, Progress) et `src/hooks.js` (useForm, usePersistentState).

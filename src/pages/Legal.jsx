@@ -336,7 +336,7 @@ export function Confidentialite() {
           <strong>Upstash, Inc.</strong> : base de données où sont enregistrées les réservations et les messages.
         </li>
         <li>
-          <strong>Resend</strong> (États-Unis) : envoi des e-mails liés à votre réservation (confirmation, annulation).
+          <strong>Resend</strong> (États-Unis) : envoi des e-mails liés à votre réservation (accusé de réception, confirmation, annulation).
         </li>
         <li>
           <strong>Google</strong> : les avis clients affichés sont récupérés par notre serveur auprès de Google ; votre
