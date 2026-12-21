@@ -83,7 +83,7 @@ export default function Home() {
               <p className="bento-big">
                 {ready ? <>dès {minPrice} €<small> / jour</small></> : <span className="skeleton skeleton-price" aria-hidden="true" />}
               </p>
-              <p className="muted">Dépôt de garantie, franchise et options sont détaillés sur chaque fiche.</p>
+              <p className="muted">Ce qui est compris et les options sont détaillés sur chaque fiche.</p>
             </div>
 
             <div className="bento-cell bento-airport">

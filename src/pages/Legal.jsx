@@ -1,12 +1,13 @@
 import { Link, NavLink } from 'react-router-dom'
 import PageHero from '../components/PageHero.jsx'
-import { CARS, CGL_VERSION, CONTACT, LEGAL, LEGAL_NAV } from '../data.js'
+import { CARS, CGL_VERSION, CONTACT, DEMO, LEGAL, LEGAL_NAV, filled } from '../data.js'
 import { usePageTitle } from '../utils.js'
 
-/** Valeur à compléter : surlignée pour être repérée tout de suite. */
+/** Valeur à compléter : surlignée pour être repérée tout de suite (« non défini » sur le site de démonstration). */
 export function V({ children }) {
   const text = String(children ?? '')
-  return text.startsWith('À compléter') ? <mark className="todo">{text}</mark> : <>{text}</>
+  if (!text.startsWith('À compléter')) return <>{text}</>
+  return DEMO ? <em>non défini (démonstration)</em> : <mark className="todo">{text}</mark>
 }
 
 function LegalLayout({ title, intro, children }) {
@@ -35,10 +36,23 @@ function LegalLayout({ title, intro, children }) {
 
 const Contact = () => (
   <>
-    par e-mail à <V>{CONTACT.email}</V>, par téléphone au <V>{CONTACT.phone}</V> ou via le{' '}
+    {(filled(CONTACT.email) || !DEMO) && (
+      <>
+        par e-mail à <V>{CONTACT.email}</V>,{' '}
+      </>
+    )}
+    {(filled(CONTACT.phone) || !DEMO) && (
+      <>
+        par téléphone au <V>{CONTACT.phone}</V>,{' '}
+      </>
+    )}
+    via le{' '}
     <Link to="/contact">formulaire de contact</Link>
   </>
 )
+
+/** Rappel en tête des pages légales du site de démonstration. */
+const DemoNote = ({ children }) => (DEMO ? <p className="demo-note">{children}</p> : null)
 
 /* ---------------- Mentions légales ---------------- */
 export function MentionsLegales() {
@@ -46,6 +60,17 @@ export function MentionsLegales() {
   return (
     <LegalLayout title="Mentions légales" intro="Qui édite et qui héberge ce site.">
       <h2>Éditeur du site</h2>
+      {DEMO ? (
+        <>
+          <p>
+            Run Express est un <strong>projet personnel de démonstration</strong>, sans activité commerciale. L’entreprise,
+            les véhicules, les prix et les agences présentés sont fictifs.
+          </p>
+          <p>
+            Le site est édité par un particulier, à titre non professionnel. Pour le joindre : <Contact />.
+          </p>
+        </>
+      ) : (
       <dl className="legal-dl">
         <dt>Entreprise</dt>
         <dd>
@@ -84,12 +109,15 @@ export function MentionsLegales() {
           <V>{L.director}</V>
         </dd>
       </dl>
+      )}
 
       <h2>Hébergeur</h2>
       <p>
         {L.host.name}, {L.host.address}. Contact : <a href={L.host.contact}>{L.host.contact.replace('https://', '')}</a>.
       </p>
 
+      {!DEMO && (
+      <>
       <h2>Médiation de la consommation</h2>
       <p>
         En cas de litige non résolu avec nous, vous pouvez saisir gratuitement le médiateur de la consommation :{' '}
@@ -97,6 +125,8 @@ export function MentionsLegales() {
         écrite (<Contact />
         ).
       </p>
+      </>
+      )}
 
       <h2>Propriété intellectuelle et crédits</h2>
       <p>
@@ -130,6 +160,9 @@ export function ConditionsGenerales() {
   const R = LEGAL.rental
   return (
     <LegalLayout title="Conditions générales de location" intro={`Version du ${LEGAL.updatedAt}. Elles s’appliquent à toute réservation faite sur ce site.`}>
+      <DemoNote>
+        Exemple de conditions, sans valeur contractuelle : ce site est une démonstration et aucune voiture n’est louée.
+      </DemoNote>
       <p className="legal-lead">
         Les présentes conditions régissent la location de véhicules sans chauffeur par <V>{LEGAL.company}</V> (ci-après «
         Run Express ») à toute personne (ci-après « le locataire »). En cochant la case « J’accepte les conditions générales
@@ -257,9 +290,20 @@ export function ConditionsGenerales() {
 export function Confidentialite() {
   return (
     <LegalLayout title="Politique de confidentialité" intro="Quelles données nous gardons, pourquoi, combien de temps, et vos droits.">
+      <DemoNote>
+        Site de démonstration : les informations saisies dans une réservation servent à la vérifier, puis sont oubliées. Elles
+        ne sont ni enregistrées ni envoyées par e-mail. Seuls les messages du formulaire de contact sont conservés.
+      </DemoNote>
       <h2>Responsable du traitement</h2>
       <p>
-        <V>{LEGAL.company}</V>, <V>{CONTACT.address}</V>. Pour toute question sur vos données : <Contact />.
+        {DEMO ? (
+          'L’éditeur du site, un particulier'
+        ) : (
+          <>
+            <V>{LEGAL.company}</V>, <V>{CONTACT.address}</V>
+          </>
+        )}
+        . Pour toute question sur vos données : <Contact />.
       </p>
 
       <h2>Données collectées et utilisation</h2>
@@ -278,11 +322,16 @@ export function Confidentialite() {
             <tr>
               <td>Demande de réservation</td>
               <td>Nom, prénom, e-mail, téléphone (facultatif), lieu, dates, véhicule, acceptation des CGL (version et date)</td>
-              <td>Traiter et confirmer la réservation, préparer la remise des clés, vous joindre si besoin</td>
-              <td>Exécution du contrat (mesures précontractuelles)</td>
               <td>
-                Téléphone supprimé 3 mois après la fin de la location. Le reste : 3 ans après la fin de la location, ou
-                10 ans si le montant atteint 120 € (art. L213-1 du Code de la consommation), puis suppression.
+                {DEMO
+                  ? 'Vérifier les champs et montrer la page de confirmation'
+                  : 'Traiter et confirmer la réservation, préparer la remise des clés, vous joindre si besoin'}
+              </td>
+              <td>{DEMO ? 'Intérêt légitime (montrer le fonctionnement du site)' : 'Exécution du contrat (mesures précontractuelles)'}</td>
+              <td>
+                {DEMO
+                  ? 'Aucune conservation sur le serveur'
+                  : 'Téléphone supprimé 3 mois après la fin de la location. Le reste : 3 ans après la fin de la location, ou 10 ans si le montant atteint 120 € (art. L213-1 du Code de la consommation), puis suppression.'}
               </td>
             </tr>
             <tr>
@@ -333,10 +382,10 @@ export function Confidentialite() {
           <strong>Vercel Inc.</strong> (États-Unis) : hébergement du site et du serveur.
         </li>
         <li>
-          <strong>Upstash, Inc.</strong> : base de données où sont enregistrées les réservations et les messages.
+          <strong>Upstash, Inc.</strong> : base de données où sont enregistrés {DEMO ? 'les messages de contact' : 'les réservations et les messages'}.
         </li>
         <li>
-          <strong>Resend</strong> (États-Unis) : envoi des e-mails liés à votre réservation (accusé de réception, confirmation, annulation).
+          <strong>Resend</strong> (États-Unis) : {DEMO ? 'alerte par e-mail lorsqu’un message de contact arrive.' : 'envoi des e-mails liés à votre réservation (accusé de réception, confirmation, annulation).'}
         </li>
         <li>
           <strong>Google</strong> : les avis clients affichés sont récupérés par notre serveur auprès de Google ; votre

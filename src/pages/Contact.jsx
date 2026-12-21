@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageHero from '../components/PageHero.jsx'
 import { DangerZone, Field, SubmitButton, UndoToast } from '../components/Form.jsx'
-import { CONTACT } from '../data.js'
+import { CONTACT, DEMO, filled } from '../data.js'
 import { useForm } from '../hooks.js'
 import { api } from '../api.js'
 import { usePageDescription, usePageTitle } from '../utils.js'
@@ -18,6 +18,13 @@ const FIELDS = {
 }
 
 const EMPTY = { name: '', email: '', subject: '', message: '' }
+
+// Seules les coordonnées remplies dans data.js sont affichées.
+const DETAILS = [
+  ['Téléphone', CONTACT.phone],
+  ['E-mail', CONTACT.email],
+  ['Adresse', CONTACT.address],
+].filter(([, value]) => filled(value))
 
 export default function Contact() {
   usePageTitle('Contact')
@@ -62,7 +69,7 @@ export default function Contact() {
       setSending(false)
       setSendError(
         err.code === 'store_not_configured'
-          ? 'L’envoi de messages est momentanément indisponible. Votre message est gardé : réessayez plus tard ou appelez-nous.'
+          ? 'L’envoi de messages est momentanément indisponible. Votre message est gardé : réessayez plus tard.'
           : `${err.message} Votre message est gardé.`,
       )
       return
@@ -151,16 +158,28 @@ export default function Contact() {
           </section>
 
           <aside className="panel contact-info">
-            <h2>Nos coordonnées</h2>
-            <dl>
-              <dt>Téléphone</dt>
-              <dd>{CONTACT.phone}</dd>
-              <dt>E-mail</dt>
-              <dd>{CONTACT.email}</dd>
-              <dt>Adresse</dt>
-              <dd>{CONTACT.address}</dd>
-            </dl>
-            <h3>Horaires</h3>
+            {DETAILS.length ? (
+              <>
+                <h2>Nos coordonnées</h2>
+                <dl>
+                  {DETAILS.map(([label, value]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ) : (
+              <>
+                <h2>Écrivez-nous</h2>
+                <p>Le formulaire est le moyen de nous joindre. Nous vous répondons par e-mail.</p>
+                <p>
+                  Votre réponse est peut-être déjà dans la <Link to="/faq">FAQ</Link>.
+                </p>
+              </>
+            )}
+            <h3>Horaires{DEMO && ' (exemple)'}</h3>
             <table className="hours">
               <tbody>
                 {CONTACT.hours.map(([day, time]) => (

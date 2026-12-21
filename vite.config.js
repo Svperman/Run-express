@@ -42,7 +42,22 @@ function preloadHero() {
   }
 }
 
+// Site de démonstration (DEMO dans src/data.js) : bandeau affiché avant même le JavaScript, et page non référencée.
+function demoSite() {
+  return {
+    name: 'demo-site',
+    async transformIndexHtml(html) {
+      const { DEMO } = await import('./src/data.js')
+      if (!DEMO) return html
+      return {
+        html: html.replace('<div id="root">', '<p class="demo-bar"><strong>Site de démonstration.</strong> Entreprise fictive, aucune voiture n’est louée.</p>\n    <div id="root">'),
+        tags: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' }, injectTo: 'head' }],
+      }
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), localApi(), preloadHero()],
+  plugins: [react(), localApi(), preloadHero(), demoSite()],
   define: { __IMAGE_OPT__: JSON.stringify(IMAGE_OPT) },
 })

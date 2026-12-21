@@ -114,8 +114,16 @@ export const CITIES = [
   'Sainte-Suzanne', 'Saint-Gilles-les-Bains', "L'Étang-Salé", 'Cilaos', 'Salazie', 'Saint-Philippe',
 ]
 
-// Coordonnées affichées sur la page Contact : À COMPLÉTER avec vos vraies informations.
+// Site de démonstration : bandeau en haut des pages, réservations simulées (ni enregistrées ni envoyées),
+// pages légales adaptées et site non référencé par Google.
+// Avant d'ouvrir une vraie activité : passez à false ET remplissez tous les « À compléter » ci-dessous.
+export const DEMO = true
+
+/** Vrai si l'information a été remplie (ni vide, ni « À compléter »). */
+export const filled = (value) => Boolean(value) && !String(value).startsWith('À compléter')
+
 // Coordonnées affichées partout sur le site : remplacez chaque « À compléter ».
+// Une coordonnée non remplie est simplement masquée.
 export const CONTACT = {
   phone: 'À compléter : téléphone (ex. 0692 12 34 56)',
   email: 'À compléter : e-mail (ex. contact@runexpress.re)',
@@ -175,7 +183,7 @@ export const FAQ = [
       },
       {
         q: 'Que faire en cas de panne ou d’accident ?',
-        a: 'Mettez-vous en sécurité, puis appelez-nous au numéro indiqué sur la page Contact. Nous organisons l’assistance et, si besoin, un véhicule de remplacement.',
+        a: 'Mettez-vous en sécurité, puis contactez-nous depuis la page Contact. Nous organisons l’assistance et, si besoin, un véhicule de remplacement.',
       },
       {
         q: 'Dois-je rendre le véhicule avec le plein ?',
@@ -184,6 +192,9 @@ export const FAQ = [
     ],
   },
 ]
+
+// Questions reprises sur chaque fiche véhicule, juste avant « Réserver » (même texte que dans la FAQ).
+export const VEHICLE_FAQ = ['Quels documents dois-je fournir ?', 'Puis-je modifier ou annuler ma réservation ?', 'Dois-je rendre le véhicule avec le plein ?']
 
 // Pages du site : sert au menu, au plan du site (pied de page) et au sitemap.xml.
 export const MAIN_NAV = [
@@ -201,8 +212,8 @@ export const SITEMAP = [
 
 /* =========================================================
    Informations légales (pages Mentions légales, CGL, Confidentialité…)
-   Tout ce qui commence par « À compléter » s'affiche surligné en jaune
-   sur le site : remplacez-le par vos vraies informations.
+   Tout ce qui commence par « À compléter » s'affiche surligné en jaune dans les pages légales
+   (ou « non défini » en mode démonstration) : remplacez-le par vos vraies informations.
    ========================================================= */
 export const LEGAL = {
   company: 'À compléter : nom de l’entreprise (ou vos nom et prénom si entreprise individuelle)',

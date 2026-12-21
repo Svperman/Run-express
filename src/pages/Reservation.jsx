@@ -2,7 +2,7 @@ import { Photo } from '../img.jsx'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useFleet, useUnavailable } from '../fleet.jsx'
-import { CGL_VERSION, OPTIONS, optionLabel, optionPrice, optionsTotal } from '../data.js'
+import { CGL_VERSION, DEMO, OPTIONS, optionLabel, optionPrice, optionsTotal } from '../data.js'
 import { downloadIcs } from '../calendar.js'
 import { api } from '../api.js'
 import { useForm, usePersistentState } from '../hooks.js'
@@ -16,8 +16,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const FIELDS = {
   lastName: { id: 'last-name', label: 'Nom' },
   firstName: { id: 'first-name', label: 'Prénom' },
-  email: { id: 'email', label: 'E-mail', hint: 'Nous vous répondons à cette adresse.' },
-  phone: { id: 'phone', label: 'Téléphone', hint: 'Utile si nous devons vous joindre le jour J.' },
+  email: { id: 'email', label: 'E-mail', hint: DEMO ? 'Démonstration : aucun e-mail ne sera envoyé.' : 'Nous vous répondons à cette adresse.' },
+  phone: { id: 'phone', label: 'Téléphone', hint: DEMO ? 'Démonstration : inutile de donner un vrai numéro.' : 'Utile si nous devons vous joindre le jour J.' },
   deliveryAddress: { id: 'delivery-address', label: 'Adresse de livraison', hint: 'Hôtel ou domicile : adresse complète et commune.' },
   payment: { id: 'pay-agency', label: 'Mode de paiement' },
   terms: { id: 'terms', label: 'Conditions générales' },
@@ -71,9 +71,18 @@ export default function Reservation() {
       <main className="page-simple narrow">
         <Progress steps={[{ label: 'Véhicule', done: true }, { label: 'Coordonnées', done: true }, { label: 'Paiement', done: true }, { label: 'Confirmation', done: true }]} />
         <div className="panel confirmation" role="status">
-          <h1>✓ Demande de réservation envoyée</h1>
+          <h1>✓ {DEMO ? 'Réservation simulée' : 'Demande de réservation envoyée'}</h1>
           <p>
-            Merci {confirmed.firstName} ! Votre demande <strong>{confirmed.reference}</strong> est bien enregistrée.
+            {DEMO ? (
+              <>
+                Merci {confirmed.firstName} ! C’est une démonstration : <strong>aucune voiture n’est réservée</strong> et vos
+                informations n’ont pas été enregistrées. Référence d’exemple : <strong>{confirmed.reference}</strong>.
+              </>
+            ) : (
+              <>
+                Merci {confirmed.firstName} ! Votre demande <strong>{confirmed.reference}</strong> est bien enregistrée.
+              </>
+            )}
           </p>
           <ul className="recap-list">
             <li>
@@ -97,10 +106,10 @@ export default function Reservation() {
               Un récapitulatif vient de partir à <strong>{confirmed.email}</strong>. Pensez à regarder dans les indésirables.
             </p>
           )}
-          <h2 className="h-small">Et maintenant ?</h2>
+          <h2 className="h-small">{DEMO ? 'Avec un vrai loueur, la suite serait' : 'Et maintenant ?'}</h2>
           <ol className="next-steps">
-            <li>Nous vérifions la disponibilité du véhicule.</li>
-            <li>Nous revenons vers vous à {confirmed.email} pour confirmer. Gardez votre référence.</li>
+            <li>{DEMO ? 'L’agence vérifie' : 'Nous vérifions'} la disponibilité du véhicule.</li>
+            <li>{DEMO ? 'Un e-mail vous confirme la réservation.' : `Nous revenons vers vous à ${confirmed.email} pour confirmer. Gardez votre référence.`}</li>
             <li>Le jour J, venez avec votre permis et votre carte bancaire.</li>
           </ol>
           <div className="actions">
@@ -338,14 +347,21 @@ export default function Reservation() {
               ⚠ {sendError}
             </p>
           )}
+          {DEMO && (
+            <p className="demo-note">
+              Site de démonstration : l’envoi simule une réservation. Aucune voiture n’est louée, rien n’est enregistré et aucun
+              e-mail ne part.
+            </p>
+          )}
           <p className="form-notice">
             Location à date fixe : pas de droit de rétractation (art. L221-28 du Code de la consommation). Annulation sans
-            frais jusqu’à 48 h avant le départ, voir les <Link to="/conditions-generales">conditions</Link>. Vos
-            informations servent uniquement à traiter votre réservation : voir notre{' '}
+            frais jusqu’à 48 h avant le départ, voir les <Link to="/conditions-generales">conditions</Link>.{' '}
+            {!DEMO && 'Vos informations servent uniquement à traiter votre réservation : '}
+            {DEMO ? 'Voir' : 'voir'} notre{' '}
             <Link to="/confidentialite">politique de confidentialité</Link>.
           </p>
           <SubmitButton id="resa-submit" isValid={canSubmit} missing={missing} busy={sending}>
-            {sending ? 'Envoi en cours…' : 'Envoyer ma demande de réservation'}
+            {sending ? 'Envoi en cours…' : DEMO ? 'Simuler la réservation' : 'Envoyer ma demande de réservation'}
           </SubmitButton>
 
           {hasDraft && (

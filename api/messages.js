@@ -10,7 +10,7 @@ const text = (v, max) => String(v ?? '').trim().slice(0, max)
 // Message envoyé depuis la page Contact.
 export default route(['POST'], async (req) => {
   if ((await hit(`rx:rl:msg:${clientIp(req)}`, 3600)) > 10)
-    throw new HttpError(429, 'Trop de messages depuis cet appareil. Réessayez dans une heure ou appelez-nous.')
+    throw new HttpError(429, 'Trop de messages depuis cet appareil. Réessayez dans une heure.')
   const b = await readBody(req)
   const m = { name: text(b.name, 100), email: text(b.email, 120), subject: text(b.subject, 60), message: text(b.message, 3000) }
   if (!m.name) throw new HttpError(400, 'Indiquez votre nom.')

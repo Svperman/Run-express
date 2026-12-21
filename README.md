@@ -11,6 +11,12 @@ npm run dev
 
 Puis ouvrir http://localhost:5173.
 
+## Mode démonstration
+
+`DEMO = true` dans `src/data.js` : bandeau sur toutes les pages, réservations simulées (rien n'est enregistré ni envoyé),
+pages légales adaptées et site non référencé par Google. Les messages du formulaire de contact, eux, arrivent bien dans `/admin`.
+Avant une vraie activité : `DEMO = false` et remplir tous les « À compléter ».
+
 ## Pages
 
 | Adresse            | Page                                                              |

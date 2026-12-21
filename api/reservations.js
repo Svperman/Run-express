@@ -5,7 +5,7 @@ import { rentalDays } from '../server/rental.js'
 import { hit, hset, hvalues } from '../server/store.js'
 import { busyCounts } from '../server/availability.js'
 import { emailClientReceived, notifyOwnerReservation } from '../server/email.js'
-import { CITIES, OPTIONS, optionPrice } from '../src/data.js'
+import { CITIES, DEMO, OPTIONS, optionPrice } from '../src/data.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const text = (v, max) => String(v ?? '').trim().slice(0, max)
@@ -14,7 +14,7 @@ const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/
 // Demande de réservation envoyée par un client. Le prix est recalculé ici, jamais repris du navigateur.
 export default route(['POST'], async (req) => {
   if ((await hit(`rx:rl:resa:${clientIp(req)}`, 3600)) > 20)
-    throw new HttpError(429, 'Trop de demandes depuis cet appareil. Réessayez dans une heure ou appelez-nous.')
+    throw new HttpError(429, 'Trop de demandes depuis cet appareil. Réessayez dans une heure.')
   const b = await readBody(req)
   const car = (await getFleet()).find((c) => c.id === b.carId)
   if (!car) throw new HttpError(400, 'Ce véhicule n’existe plus. Choisissez-en un autre.')
@@ -53,7 +53,9 @@ export default route(['POST'], async (req) => {
   const rentalPrice = car.price * days
   const optionsPrice = options.reduce((s, o) => s + o.price, 0)
 
-  const id = `RX-${randomBytes(4).toString('hex').toUpperCase().slice(0, 6)}`
+  const id = `${DEMO ? 'DEMO' : 'RX'}-${randomBytes(4).toString('hex').toUpperCase().slice(0, 6)}`
+  // Site de démonstration : tout est vérifié et calculé, mais rien n'est enregistré ni envoyé.
+  if (DEMO) return { reference: id, total: rentalPrice + optionsPrice, days, demo: true }
   const reservation = {
     id,
     createdAt: new Date().toISOString(),

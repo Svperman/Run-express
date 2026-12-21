@@ -813,3 +813,11 @@ main.page.about { width: min(760px, 90%); max-width: none; margin: 48px auto 72p
 .skeleton-mini > .skeleton { flex: none; } .skeleton-mini .skeleton-stack { flex: 1; gap: 7px; }
 @media (max-width: 640px) { .skeleton-photo { height: 180px !important; } .skeleton-btn { width: 100% !important; } }
 @media (prefers-reduced-motion: reduce) { .skeleton, img.is-loading { animation: none; background-image: none; } }
+
+/* ---------- Démonstration et questions sur la fiche véhicule ---------- */
+.demo-note { max-width: 65ch; margin: 0 0 18px; padding: 12px 16px; border-radius: 10px; background: var(--c10-soft); color: var(--ink); line-height: 1.5; }
+.vehicle-faq { margin: 0 0 30px; }
+.vehicle-faq .faq-list { display: grid; gap: 8px; }
+.vehicle-faq-more { display: flex; flex-wrap: wrap; gap: 0 22px; margin: 6px 0 0; }
+.vehicle-faq-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--c30-2); font-weight: 700; }
+footer li a.btn-outline-light { margin-top: 4px; padding: 10px 20px; color: var(--c30-ink); }

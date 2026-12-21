@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CATEGORY_LABELS, GEARBOX_LABELS } from '../data.js'
 import AvailabilityStatus from '../components/AvailabilityStatus.jsx'
 import { VehicleDetailSkeleton } from '../components/Skeleton.jsx'
+import VehicleFaq from '../components/VehicleFaq.jsx'
 import PriceDetails from '../components/PriceDetails.jsx'
 import { useFleet, useUnavailable } from '../fleet.jsx'
 import { CarSpecsGrid } from '../components/CarSpecs.jsx'
@@ -91,6 +92,8 @@ function VehiclePage() {
         <CarSpecsGrid car={car} />
 
         <PriceDetails />
+
+        <VehicleFaq />
 
         {car.available === false ? (
           <section className="rental-box empty-state" aria-labelledby="rental-title">

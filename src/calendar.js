@@ -1,5 +1,9 @@
 // Fichier .ics (iPhone, Google Agenda, Outlook) avec deux rendez-vous : départ et retour.
 
+import { DEMO } from './data.js'
+
+const PREFIX = DEMO ? '[Démo] ' : ''
+
 // La Réunion est à UTC+4 toute l'année (pas de changement d'heure).
 const toUtc = (date, time, plusMinutes = 0) =>
   new Date(new Date(`${date}T${time}:00+04:00`).getTime() + plusMinutes * 60000).toISOString().replace(/[-:]|\.\d{3}/g, '')
@@ -24,8 +28,8 @@ export function buildIcs(r) {
     'VERSION:2.0',
     'PRODID:-//Run Express//Reservation//FR',
     'METHOD:PUBLISH',
-    ...event('depart', `Départ : ${r.car}`, r.startDate, r.startTime, `Demande ${r.reference}, à confirmer par Run Express. Prévoir permis et carte bancaire.`),
-    ...event('retour', `Retour : ${r.car}`, r.endDate, r.endTime, `Demande ${r.reference}. Rendre le véhicule avec le plein.`),
+    ...event('depart', `${PREFIX}Départ : ${r.car}`, r.startDate, r.startTime, DEMO ? 'Site de démonstration : aucune voiture n’est réservée.' : `Demande ${r.reference}, à confirmer par Run Express. Prévoir permis et carte bancaire.`),
+    ...event('retour', `${PREFIX}Retour : ${r.car}`, r.endDate, r.endTime, DEMO ? 'Site de démonstration : aucune voiture n’est réservée.' : `Demande ${r.reference}. Rendre le véhicule avec le plein.`),
     'END:VCALENDAR',
     '',
   ].join('\r\n')
