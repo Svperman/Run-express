@@ -22,7 +22,8 @@ export function srcSet(src, widths = WIDTHS) {
 export function bgStyle(src, w = 1200) {
   if (!canOptimize(src)) return { backgroundImage: `url("${src}")` }
   const one = imgUrl(src, w)
-  const two = imgUrl(src, Math.min(w * 2, 1920))
+  // Toujours une taille autorisée dans vercel.json, sinon Vercel répond 400.
+  const two = imgUrl(src, WIDTHS.find((n) => n >= w * 2) || 1920)
   return {
     '--bg-fallback': `url("${one}")`,
     '--bg-set': `image-set(url("${one}") 1x, url("${two}") 2x)`,
